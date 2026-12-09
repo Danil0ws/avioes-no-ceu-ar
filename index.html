@@ -251,7 +251,7 @@
       .sheet{
         position:fixed; left:0; right:0; bottom:0; z-index:41; background:var(--panel);
         border-radius:22px 22px 0 0; border-top:1px solid var(--line); box-shadow:0 -14px 44px rgba(0,0,0,.35);
-        max-height:86vh; overflow-y:auto; transform:translateY(110%); transition:transform .28s ease;
+        max-height:62vh; overflow-y:auto; transform:translateY(110%); transition:transform .28s ease;
         padding:10px 18px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
       .sheet.open{ transform:translateY(0); }
@@ -297,6 +297,131 @@
         font-size:13px; line-height:1.6; color:var(--ink); margin-top:8px;
       }
       footer{ margin-top:18px; font-size:12px; color:var(--ink3); text-align:center; line-height:1.6; }
+      /* ---------- onboarding / permissões ---------- */
+      .onboard{
+        background:var(--panel); border:1px solid var(--line); border-radius:18px;
+        box-shadow:var(--shadow); padding:16px; margin-bottom:12px;
+      }
+      .onboard h2{ margin:0 0 2px; font-size:17px; letter-spacing:-.01em; }
+      .onboard .sub{ font-size:13px; color:var(--ink2); line-height:1.5; margin:0 0 12px; }
+      .perm-row{
+        display:flex; gap:12px; align-items:flex-start; padding:11px 0;
+        border-top:1px solid var(--line);
+      }
+      .perm-row .ico{
+        width:42px; height:42px; flex:none; border-radius:12px; background:var(--accent-soft);
+        display:flex; align-items:center; justify-content:center; color:var(--accent);
+      }
+      .perm-row .ico svg{ width:22px; height:22px; }
+      .perm-row .why{ flex:1 1 auto; min-width:0; }
+      .perm-row .why strong{ display:block; font-size:14.5px; }
+      .perm-row .why span{ font-size:12.5px; color:var(--ink2); line-height:1.45; display:block; margin-top:1px; }
+      .perm-row .why .st{ font-size:11.5px; font-weight:800; margin-top:4px; display:inline-block; }
+      .perm-row .why .st.ok{ color:var(--green); }
+      .perm-row .why .st.no{ color:var(--red); }
+      .perm-row .why .st.wait{ color:var(--ink3); }
+      .perm-row .btn{ flex:none; min-height:44px; padding:9px 14px; font-size:13px; }
+      .onboard .foot-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+      .onboard .linklike{
+        appearance:none; border:0; background:none; color:var(--accent); font:inherit;
+        font-weight:700; font-size:13.5px; cursor:pointer; padding:10px 4px; min-height:44px;
+      }
+      .onboard.done{ padding:10px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .onboard.done .mini{ flex:1 1 200px; font-size:13px; color:var(--ink2); }
+      .onboard.done .mini b{ color:var(--ink); }
+
+      /* ---------- 3D view ---------- */
+      #view3d{ display:none; }
+      #view3d.show{ display:block; }
+      .view3d-stage{
+        position:relative; border-radius:20px; overflow:hidden; background:#0b1e33;
+        aspect-ratio:4/5; max-height:72vh; width:100%; border:1px solid var(--line);
+        box-shadow:var(--shadow); touch-action:none;
+      }
+      @media (min-width:760px){ .view3d-stage{ aspect-ratio:16/9; } }
+      .view3d-stage canvas{ display:block; width:100%; height:100%; }
+      .view3d-hud{
+        position:absolute; left:10px; right:10px; top:10px; display:flex; gap:8px;
+        align-items:center; pointer-events:none; z-index:3;
+      }
+      .view3d-hud .tag{
+        background:rgba(3,12,24,.72); color:#eaf5ff; font-size:12px; font-weight:700;
+        padding:7px 11px; border-radius:999px; backdrop-filter:blur(3px); white-space:nowrap;
+      }
+      @media (max-width:520px){
+        .view3d-hud .tag{ font-size:11px; padding:6px 9px; }
+        #hud3dMode{ display:none; }
+      }
+      .view3d-hud .tag button{
+        pointer-events:auto; appearance:none; border:0; background:rgba(125,211,252,.2);
+        color:#eaf5ff; font:inherit; font-weight:700; border-radius:999px; padding:4px 10px;
+        cursor:pointer; min-height:28px; margin-left:4px;
+      }
+      .view3d-hint{
+        position:absolute; left:50%; bottom:12px; transform:translateX(-50%); z-index:3;
+        background:rgba(3,12,24,.72); color:#eaf5ff; font-size:12px; font-weight:600;
+        padding:7px 13px; border-radius:999px; white-space:nowrap; pointer-events:none;
+      }
+      .view3d-err{
+        position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+        text-align:center; color:#eaf5ff; font-size:14px; line-height:1.6; padding:24px; z-index:2;
+      }
+
+      /* ---------- fotos ---------- */
+      .card .thumb{
+        width:64px; height:48px; flex:none; border-radius:10px; object-fit:cover;
+        background:var(--panel2); border:1px solid var(--line);
+      }
+      .card .thumbwrap{ display:flex; gap:11px; align-items:flex-start; }
+      .card .thumbwrap .grow{ flex:1 1 auto; min-width:0; }
+      .sheet-photo{
+        margin:12px 0 0; border-radius:14px; overflow:hidden; border:1px solid var(--line);
+        background:var(--panel2);
+      }
+      .sheet-photo img{ display:block; width:100%; max-height:240px; object-fit:cover; }
+      .sheet-photo figcaption{
+        font-size:11.5px; color:var(--ink2); padding:7px 11px; line-height:1.45;
+      }
+      .sheet-photo figcaption a{ color:var(--accent); font-weight:700; }
+      .no-photo{
+        display:flex; align-items:center; gap:12px; padding:14px;
+        color:var(--ink2); font-size:13px; line-height:1.45;
+      }
+      .no-photo svg{ width:34px; height:34px; flex:none; color:var(--ink3); }
+
+      /* ---------- progresso da rota ---------- */
+      .route-prog{ margin:10px 2px 0; }
+      .route-prog .bar{
+        height:8px; border-radius:99px; background:var(--chip); border:1px solid var(--line); overflow:hidden;
+      }
+      .route-prog .bar i{ display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .4s ease; }
+      .route-prog .lbl{ display:flex; justify-content:space-between; font-size:12px; color:var(--ink2); margin-top:5px; font-weight:600; }
+      .route-prog .lbl b{ color:var(--ink); }
+
+      /* ---------- skeletons ---------- */
+      .skel{
+        background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:13px 14px;
+        min-height:104px; position:relative; overflow:hidden;
+      }
+      .skel::after{
+        content:""; position:absolute; inset:0;
+        background:linear-gradient(90deg,transparent,rgba(148,163,184,.16),transparent);
+        animation:sk 1.3s infinite; transform:translateX(-100%);
+      }
+      @keyframes sk{ to{ transform:translateX(100%); } }
+      .skel .l1,.skel .l2,.skel .l3{ border-radius:6px; background:var(--chip); }
+      .skel .l1{ width:38%; height:16px; }
+      .skel .l2{ width:70%; height:12px; margin-top:9px; }
+      .skel .l3{ width:52%; height:12px; margin-top:7px; }
+
+      .radius-chips{ display:flex; gap:6px; flex-wrap:wrap; }
+      .radius-chips button{
+        appearance:none; border:1px solid var(--line); background:var(--panel); color:var(--ink2);
+        font:inherit; font-weight:700; font-size:13px; border-radius:999px; padding:8px 14px;
+        cursor:pointer; min-height:40px;
+      }
+      .radius-chips button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+
       @media (prefers-reduced-motion: reduce){
         .sheet{ transition:none; } .card:active,.btn:active{ transform:none; }
       }
@@ -319,22 +444,57 @@
         <span class="chip" id="chipSrc">Fonte <b>—</b></span>
       </div>
 
-      <div class="cta" id="ctaBox">
-        <div class="txt">
-          <strong>Ative os sensores para começar</strong>
-          <span>GPS diz onde você está, a bússola diz para onde o celular aponta e a câmera mostra o céu. Sem isso, use o modo demonstração.</span>
+      <div class="onboard" id="onboardBox">
+        <h2>Para ver os aviões no céu, ative 3 permissões</h2>
+        <p class="sub">Cada uma serve para uma coisa — nada é pedido sem motivo, e você pode usar a lista e o radar sem nenhuma delas.</p>
+        <div class="perm-row" data-perm="gps">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
+          <div class="why">
+            <strong>Localização (GPS)</strong>
+            <span>Para saber onde você está e buscar só os aviões voando sobre você.</span>
+            <span class="st wait" data-st>pendente</span>
+          </div>
+          <button class="btn btn-primary" type="button" data-act="gps">Ativar GPS</button>
         </div>
-        <button class="btn btn-primary" id="btnSensors" type="button">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-          Ativar GPS, bússola e câmera
-        </button>
-        <button class="btn btn-ghost" id="btnDemo" type="button">Ver demonstração</button>
+        <div class="perm-row" data-perm="motion">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
+          <div class="why">
+            <strong>Bússola e movimento</strong>
+            <span>Para saber para onde o celular aponta e colocar cada avião na direção certa do céu.</span>
+            <span class="st wait" data-st>pendente</span>
+          </div>
+          <button class="btn btn-primary" type="button" data-act="motion">Ativar bússola</button>
+        </div>
+        <div class="perm-row" data-perm="cam">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></span>
+          <div class="why">
+            <strong>Câmera</strong>
+            <span>Para ver os aviões sobre a imagem real do céu (modo AR). Sem ela, o céu é simulado.</span>
+            <span class="st wait" data-st>pendente</span>
+          </div>
+          <button class="btn btn-primary" type="button" data-act="cam">Ativar câmera</button>
+        </div>
+        <div class="foot-row">
+          <button class="btn btn-ghost" id="btnSkipPerms" type="button">Continuar sem sensores</button>
+          <button class="btn btn-ghost" id="btnDemo" type="button">Ver demonstração</button>
+          <span style="font-size:12px;color:var(--ink3);flex:1 1 180px;">Sem GPS, mostro o tráfego de Americana-SP. Nada é salvo.</span>
+        </div>
+      </div>
+
+      <div class="onboard done" id="onboardDone" style="display:none">
+        <span class="mini" id="permsSummary"><b>Sensores prontos.</b></span>
+        <button class="btn btn-ghost" id="btnReopenPerms" type="button" style="min-height:40px;padding:8px 14px;">Permissões</button>
+        <button class="btn btn-ghost" id="btnDemo2" type="button" style="min-height:40px;padding:8px 14px;">Ver demonstração</button>
       </div>
 
       <div class="tabs" role="tablist" aria-label="Modos de visualização">
         <button type="button" role="tab" aria-selected="true" data-view="ar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
           Realidade aumentada
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-view="3d">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+          3D
         </button>
         <button type="button" role="tab" aria-selected="false" data-view="radar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12L18 6"/></svg>
@@ -359,7 +519,7 @@
           <div class="crosshair" aria-hidden="true"><div class="ring"></div></div>
           <div id="markers"></div>
           <span class="fov-note">SEM CÂMERA · CÉU SIMULADO</span>
-          <div class="stage-msg" id="stageMsg">Toque em “Ativar GPS, bússola e câmera” para começar — ou veja a demonstração.</div>
+          <div class="stage-msg" id="stageMsg">Ative as permissões acima para usar a sua posição — ou veja a demonstração.</div>
         </div>
 
         <div class="controls">
@@ -367,6 +527,11 @@
             <input type="range" id="radiusRange" min="15" max="150" step="5" value="60" />
             <span class="mono" id="radiusLabel">60 km</span>
           </label>
+          <span class="radius-chips" role="group" aria-label="Raio rápido">
+            <button type="button" data-radius="30" aria-pressed="false">30 km</button>
+            <button type="button" data-radius="60" aria-pressed="true">60 km</button>
+            <button type="button" data-radius="150" aria-pressed="false">150 km</button>
+          </span>
           <label for="sortSel">Ordenar
             <select id="sortSel">
               <option value="dist">Mais perto</option>
@@ -377,6 +542,22 @@
           <span class="spacer"></span>
           <span class="updated" id="updatedLabel">sem dados ainda</span>
           <button class="btn btn-ghost" id="btnRefresh" type="button" style="min-height:40px;padding:8px 14px;">Atualizar agora</button>
+        </div>
+      </section>
+
+      <!-- 3D VIEW -->
+      <section id="view3d">
+        <div class="view3d-stage" id="stage3d">
+          <div class="view3d-hud">
+            <span class="tag" id="hud3dCount">0 aviões</span>
+            <span class="tag" id="hud3dMode">arraste p/ girar · role p/ zoom</span>
+            <span class="tag" style="margin-left:auto"><button type="button" id="btnFollowCompass">Seguir bússola: desligado</button></span>
+          </div>
+          <div class="view3d-hint" id="hint3d">Toque em um avião para ver foto e rota</div>
+          <div class="view3d-err" id="err3d" style="display:none"></div>
+        </div>
+        <div class="controls">
+          <span style="font-size:13px;color:var(--ink2);">Os aviões estão na posição, direção e altitude reais — 1 unidade = 1 km, altitude em escala real. O tamanho é ampliado para dar para ver.</span>
         </div>
       </section>
 
@@ -411,8 +592,11 @@
         <div class="body">
           <p><b>A ideia (estilo Skylight, em realidade mista):</b> o celular usa o <b>GPS</b> para saber onde você está e a <b>bússola/giroscópio</b> para saber para onde a câmera aponta. O app busca aeronaves reais ao redor via ADS-B e projeta cada uma na tela, na direção e na elevação certas — como uma etiqueta flutuando no céu.</p>
           <ul>
-            <li><b>Dados de voo (grátis, sem chave):</b> <code>adsb.lol</code> — rede comunitária ADS-B — buscada através de um proxy same-origin (<code>/api/adsb</code>, função serverless gratuita na Vercel). Traz posição, altitude, velocidade, rumo, código do voo, matrícula e tipo da aeronave. O <code>airplanes.live</code> foi removido: desde ago/2026 a API gratuita dele só responde para quem alimenta a rede, e sem isso devolve sempre 403.</li>
-            <li><b>Rota (origem → destino):</b> buscada pela API gratuita do <code>adsbdb.com</code> a partir do número do voo (com CORS liberado, chamada direta do navegador). Quando a rota não está na base, o app mostra companhia e número do voo e avisa que a rota não foi publicada.</li>
+            <li><b>Dados de voo (grátis, sem chave):</b> <code>adsb.lol</code> e <code>adsb.fi</code> (opendata, v3) — redes comunitárias ADS-B — buscadas através de um proxy same-origin (<code>/api/adsb</code>, função serverless gratuita na Vercel; <code>?src=fi</code> usa o adsb.fi). Nenhuma das duas envia CORS, por isso o proxy. Trazem posição, altitude, velocidade, rumo, código do voo, matrícula e tipo da aeronave. O <code>airplanes.live</code> foi removido: desde ago/2026 a API gratuita dele só responde para quem alimenta a rede, e sem isso devolve sempre 403. O OpenSky é a terceira fonte quando configurado: o proxy <code>/api/opensky</code> troca o token server-side com as credenciais nas variáveis de ambiente da Vercel — ver o README.</li>
+            <li><b>Rota (origem → destino):</b> buscada pela API gratuita do <code>adsbdb.com</code> a partir do número do voo (com CORS liberado, chamada direta do navegador). Quando a rota não está na base, o app mostra companhia e número do voo e avisa que a rota não foi publicada. No radar e no 3D, a rota do avião selecionado aparece como arco âmbar, com o progresso do voo (km já voados / faltando).</li>
+            <li><b>Fotos:</b> foto real da aeronave pela matrícula, da API pública e gratuita do <code>planespotters.net</code> (sem chave; quando o navegador é bloqueado, o app usa o proxy <code>/api/photo</code>). Se não houver foto daquela matrícula, o app mostra uma silhueta e avisa “sem foto” — nunca inventa imagem.</li>
+            <li><b>Vista 3D:</b> cena Three.js (r160, arquivo local em <code>vendor/</code>) com céu, solo e os aviões na posição, direção e altitude reais (1 unidade = 1 km). Arraste para girar, role para zoom, toque em um avião para ver foto e rota.</li>
+            <li><b>Permissões:</b> o cartão no topo pede GPS, bússola e câmera uma por vez, explicando o motivo de cada uma. O estado fica salvo no aparelho para não perguntar de novo; dá para reabrir em “Permissões”.</li>
             <li><b>Posicionamento:</b> rumo (bearing) e distância calculados da sua posição até cada avião; a projeção na tela usa o campo de visão aproximado da câmera (~65°) e a elevação real da aeronave.</li>
             <li><b>Privacidade:</b> sua posição só é enviada como centro da consulta às APIs de voo. Nada é salvo.</li>
           </ul>
@@ -422,7 +606,7 @@
       </details>
 
       <footer>
-        Dados ADS-B comunitários (adsb.lol, via proxy same-origin) — podem ter atraso de alguns segundos e cobertura variável.<br />
+        Dados ADS-B comunitários (adsb.lol e adsb.fi, via proxy same-origin) — uso pessoal, com atribuição; podem ter atraso de alguns segundos e cobertura variável.<br />
         Altitude é barométrica; posição e rota são estimativas da fonte pública.
       </footer>
     </div>
@@ -448,6 +632,14 @@
         <div class="ap" style="text-align:right"><div class="code" id="dTo">—</div><div class="city" id="dToCity">destino</div></div>
       </div>
       <p id="dRouteNote" style="font-size:12.5px;color:var(--ink3);margin:6px 2px 0;"></p>
+      <div class="route-prog" id="dRouteProg" style="display:none">
+        <div class="bar"><i id="dProgBar" style="width:0%"></i></div>
+        <div class="lbl"><span id="dProgLeft">—</span><span id="dProgPct">—</span></div>
+      </div>
+      <figure class="sheet-photo" id="dPhotoBox" style="display:none">
+        <img id="dPhoto" alt="Foto da aeronave" loading="lazy" />
+        <figcaption id="dPhotoCap"></figcaption>
+      </figure>
       <div class="grid" id="dGrid"></div>
       <p class="foot" id="dFoot"></p>
     </div>
@@ -540,7 +732,10 @@
         lat:null, lon:null, gpsAlt:null, gpsAcc:null, heading:null, pitch:0,
         planes:[], selectedId:null, radiusKm:60, sortBy:"dist",
         demo:false, camOn:false, sensorsOn:false, lastFetch:null, fetching:false,
-        routes:{}, view:"ar", dataStatus:"idle", lastError:null
+        routes:{}, view:"ar", dataStatus:"idle", lastError:null, liveSource:null,
+        openskyDown:false,
+        photos:{}, photoBusy:{}, perm:{gps:"unknown", cam:"unknown", motion:"unknown"},
+        followCompass:false
       };
       /* Posição de referência inicial: Americana-SP (cidade do usuário), só até o GPS responder */
       var FALLBACK={ lat:-22.7390, lon:-47.3310, label:"Americana-SP (referência)" };
@@ -595,7 +790,7 @@
         state.dataStatus = status; state.lastError = detail||null;
         var chip = $("chipSrc");
         if(!chip) return;
-        if(status==="live") chip.innerHTML = "Fonte <b>ao vivo · adsb.lol</b>";
+        if(status==="live") chip.innerHTML = "Fonte <b>ao vivo · "+esc(detail||"adsb.lol")+"</b>";
         else if(status==="demo") chip.innerHTML = "Fonte <b>demonstração</b>";
         else if(status==="loading") chip.innerHTML = "Fonte <b>buscando…</b>";
         else if(status==="error") chip.innerHTML = "Fonte <b>indisponível</b>";
@@ -614,21 +809,32 @@
         $("stageMsg").textContent = "Buscando aviões ao redor de você…";
         var radiusNm = Math.max(10, Math.round(state.radiusKm/1.852));
         /* Ordem das fontes (ver api/adsb.js para o porquê):
-           1. /api/adsb — proxy same-origin (função serverless gratuita na Vercel).
+           1. /api/adsb — proxy same-origin → adsb.lol.
               O adsb.lol não envia cabeçalhos CORS, então o navegador bloqueia a
               chamada direta; pelo proxy o fetch é na mesma origem e funciona.
-           2. https://api.adsb.lol direto — funciona em contextos sem CORS
+           2. /api/adsb?src=fi — proxy same-origin → adsb.fi (opendata, v3).
+              Gratuito, sem chave, 1 req/s, mesma cobertura que o adsb.lol no
+              teste de 09/12/2026. Também sem CORS — só funciona via proxy.
+           3. /api/opensky — proxy same-origin → OpenSky Network (conta
+              gratuita, OAuth2 Client Credentials server-side, ver api/opensky.js).
+              Só devolve dados se OPENSKY_CLIENT_ID/SECRET estiverem nas
+              variáveis de ambiente da Vercel; sem elas responde 503 e o app
+              pula esta fonte no resto da sessão.
+           4. https://api.adsb.lol direto — funciona em contextos sem CORS
               (ex.: WebView que não impõe CORS) ou se um dia o adsb.lol liberar CORS.
            O airplanes.live foi removido da lista: desde ago/2026 a API gratuita
            só responde para quem alimenta a rede (feeders); sem isso é sempre
            403 {"message":"Missing or invalid API key"} — era a causa do app
            não encontrar nenhum avião. */
         var urls=[
-          "/api/adsb?lat="+lat.toFixed(4)+"&lon="+lon.toFixed(4)+"&dist="+radiusNm,
-          "https://api.adsb.lol/v2/lat/"+lat.toFixed(4)+"/lon/"+lon.toFixed(4)+"/dist/"+radiusNm
+          { url:"/api/adsb?lat="+lat.toFixed(4)+"&lon="+lon.toFixed(4)+"&dist="+radiusNm, label:"adsb.lol", err:"proxy adsb.lol" },
+          { url:"/api/adsb?lat="+lat.toFixed(4)+"&lon="+lon.toFixed(4)+"&dist="+radiusNm+"&src=fi", label:"adsb.fi", err:"proxy adsb.fi" },
+          { url:"/api/opensky?lat="+lat.toFixed(4)+"&lon="+lon.toFixed(4)+"&dist="+radiusNm, label:"opensky", err:"proxy opensky", skipIf: function(){ return state.openskyDown; } },
+          { url:"https://api.adsb.lol/v2/lat/"+lat.toFixed(4)+"/lon/"+lon.toFixed(4)+"/dist/"+radiusNm, label:"adsb.lol", err:"direto" }
         ];
         var i=0, errors=[];
         function tryNext(){
+          while(i<urls.length && urls[i].skipIf && urls[i].skipIf()) i++;
           if(i>=urls.length){
             state.fetching=false;
             setDataStatus("error", errors.join(" · "));
@@ -636,21 +842,23 @@
             $("chipCount").innerHTML = "Aviões <b>0</b>";
             return;
           }
-          fetch(urls[i], { headers:{ "Accept":"application/json" } })
+          fetch(urls[i].url, { headers:{ "Accept":"application/json" } })
             .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
             .then(function(j){
               var ac = j.ac||[];
               state.planes = ac.filter(function(a){ return a.lat!=null && a.lon!=null; })
                                .map(function(a){ return normalizeAdsb(a,false); }).map(enrich);
               state.fetching=false; state.lastFetch=new Date();
-              setDataStatus("live");
+              state.liveSource=urls[i].label;
+              setDataStatus("live", urls[i].label);
               afterData();
               fetchRoutes();
             })
             .catch(function(err){
               var msg = (err && err.message) ? err.message : "falha de rede";
               if(msg==="Failed to fetch") msg="sem resposta (CORS ou rede)";
-              errors.push((i===0?"proxy ":"direto ")+msg);
+              if(urls[i].label==="opensky" && msg.indexOf("503")!==-1) state.openskyDown=true;
+              errors.push(urls[i].err+" "+msg);
               i++; tryNext();
             });
         }
@@ -689,9 +897,99 @@
         });
       }
 
+      /* ============================== fotos (planespotters.net) ============================== */
+      /* API pública de fotos, gratuita e sem chave. Verificado por curl em
+         09/12/2026: GET /pub/photos/reg/PR-AKL devolve foto real (thumbnail
+         420×280, image/jpeg) e a API envia Access-Control-Allow-Origin: *,
+         então o navegador pode chamar direto. A API exige um User-Agent
+         descritivo — o navegador envia o seu próprio UA, que passa; se
+         algum navegador for bloqueado, o app usa o proxy /api/photo (que
+         envia o UA descritivo do servidor). Matrícula desconhecida devolve
+         {"photos":[]} — nesse caso mostramos a silhueta "sem foto". */
+      var PHOTO_UA_NOTE="AvioesNoCeuAR";
+      function fetchPhoto(p, cb){
+        if(!p || !p.reg){ cb(null); return; }
+        var key=p.reg.toUpperCase();
+        if(state.photos[key]!==undefined){ cb(state.photos[key]); return; }
+        if(state.photoBusy[key]){ state.photoBusy[key].push(cb); return; }
+        state.photoBusy[key]=[cb];
+        function finish(photo){
+          state.photos[key]=photo||null;
+          var cbs=state.photoBusy[key]||[]; delete state.photoBusy[key];
+          cbs.forEach(function(f){ f(photo||null); });
+        }
+        function fromApi(url){
+          return fetch(url, { headers:{ "Accept":"application/json" } })
+            .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+            .then(function(j){
+              /* Duas formas: a API direta do planespotters devolve
+                 thumbnail_large/thumbnail; o proxy /api/photo devolve a forma
+                 normalizada {src, srcSmall, photographer, link}. Aceitar as duas. */
+              var list=(j.photos||[]).map(function(ph){
+                return {
+                  src: ph.src || (ph.thumbnail_large ? ph.thumbnail_large.src : null) || (ph.thumbnail ? ph.thumbnail.src : null),
+                  photographer: ph.photographer||null, link: ph.link||null
+                };
+              }).filter(function(ph){ return ph.src; });
+              return list.length? list[0] : null;
+            });
+        }
+        fromApi("https://api.planespotters.net/pub/photos/reg/"+encodeURIComponent(key))
+          .catch(function(){ return fromApi("/api/photo?reg="+encodeURIComponent(key)); })
+          .then(function(photo){
+            if(photo) { finish(photo); return; }
+            /* sem foto por matrícula: tenta pelo código ICAO24 (hex) */
+            if(!p.id) { finish(null); return; }
+            fromApi("https://api.planespotters.net/pub/photos/hex/"+encodeURIComponent(p.id.toLowerCase()))
+              .catch(function(){ return fromApi("/api/photo?hex="+encodeURIComponent(p.id)); })
+              .then(finish).catch(function(){ finish(null); });
+          })
+          .catch(function(){ finish(null); });
+      }
+      var SILHOUETTE_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5l-2.3 1.7v1.5l3.5-1 3.5 1v-1.5L13 17.9v-5l8.5 2.6z"/></svg>';
+      function photoThumbHtml(p){
+        var key=p.reg ? p.reg.toUpperCase() : null;
+        var ph=key ? state.photos[key] : null;
+        if(ph && ph.src) return '<img class="thumb" src="'+esc(ph.src)+'" alt="Foto do '+esc(p.callsign)+'" loading="lazy" />';
+        return '<span class="thumb" style="display:flex;align-items:center;justify-content:center;color:var(--ink3)" title="Sem foto desta aeronave">'+SILHOUETTE_SVG+'</span>';
+      }
+
+      /* ============================== progresso da rota ============================== */
+      /* Fração do trajeto origem→destino já voada, projetando a posição atual
+         do avião sobre o segmento origem–destino (aproximação equiretangular
+         ao redor da origem). Nunca inventa rota: sem origem/destino, null. */
+      function routeProgress(p){
+        if(!p.route || !p.route.from || !p.route.to) return null;
+        var o=p.route.from, d=p.route.to;
+        if(o.latitude==null || o.longitude==null || d.latitude==null || d.longitude==null) return null;
+        var lat0=toRad(o.latitude), kx=111.32*Math.cos(lat0), ky=111.32;
+        var dx=(d.longitude-o.longitude)*kx, dy=(d.latitude-o.latitude)*ky;
+        var px=(p.lon-o.longitude)*kx, py=(p.lat-o.latitude)*ky;
+        var len2=dx*dx+dy*dy; if(len2<=0) return null;
+        var frac=Math.max(0, Math.min(1, (px*dx+py*dy)/len2));
+        var totalKm=haversineKm(o.latitude,o.longitude,d.latitude,d.longitude);
+        return {
+          frac:frac,
+          flownKm:haversineKm(o.latitude,o.longitude,p.lat,p.lon),
+          remainKm:haversineKm(p.lat,p.lon,d.latitude,d.longitude),
+          totalKm:totalKm
+        };
+      }
+      function routeEndpointsLocal(p){
+        /* origem/destino em km locais (leste/norte) relativos ao usuário */
+        if(!p.route || !p.route.from || !p.route.to) return null;
+        var o=p.route.from, d=p.route.to;
+        if(o.latitude==null || o.longitude==null || d.latitude==null || d.longitude==null) return null;
+        var pos=effPos(), kx=111.32*Math.cos(toRad(pos.lat)), ky=111.32;
+        return {
+          from:{ x:(o.longitude-pos.lon)*kx, z:-(o.latitude-pos.lat)*ky },
+          to:{ x:(d.longitude-pos.lon)*kx, z:-(d.latitude-pos.lat)*ky }
+        };
+      }
+
       function afterData(){
         if(state.demo) setDataStatus("demo");
-        else if(state.dataStatus!=="error") setDataStatus("live");
+        else if(state.dataStatus!=="error") setDataStatus("live", state.liveSource||"adsb.lol");
         var sorted = sortPlanes(state.planes.slice());
         state.planes = sorted;
         $("chipCount").innerHTML = "Aviões <b>"+state.planes.length+"</b>";
@@ -710,7 +1008,11 @@
             ? "DEMONSTRAÇÃO — aviões simulados para você testar a interface."
             : "Mova o celular: os aviões aparecem na direção real em que estão voando.";
         }
-        renderList(); drawRadar();
+        renderList(); drawRadar(); update3D();
+        /* fotos das aeronaves visíveis (com cache por matrícula, no máx. 8 por atualização) */
+        state.planes.slice(0,8).forEach(function(pl){
+          if(pl.reg && state.photos[pl.reg.toUpperCase()]===undefined) fetchPhoto(pl, function(){ renderList(); if(state.selectedId===pl.id) renderSheet(pl); });
+        });
       }
 
       function sortPlanes(arr){
@@ -720,49 +1022,151 @@
         return arr;
       }
 
-      /* ============================== sensors ============================== */
-      function enableSensors(){
-        var btn=$("btnSensors"); btn.disabled=true; btn.textContent="Ativando sensores…";
-
-        /* GPS */
-        if(navigator.geolocation){
-          navigator.geolocation.watchPosition(function(pos){
-            state.lat=pos.coords.latitude; state.lon=pos.coords.longitude;
-            state.gpsAlt=pos.coords.altitude; state.gpsAcc=pos.coords.accuracy;
-            state.sensorsOn=true;
-            $("chipGps").innerHTML="GPS <b>±"+Math.round(pos.coords.accuracy)+" m</b>";
-            btn.textContent="Sensores ativos";
-            fetchPlanes();
-          }, function(){
-            $("chipGps").innerHTML="GPS <b>negado</b>";
-            $("chipGps").classList.add("warn");
-            btn.disabled=false; btn.textContent="Tentar de novo";
-            $("stageMsg").textContent="GPS negado. Sem ele, mostro o tráfego de "+FALLBACK.label+" — ou veja a demonstração.";
-            fetchPlanes();
-          }, { enableHighAccuracy:true, maximumAge:5000, timeout:15000 });
+      /* ============================== permissões ============================== */
+      /* Uma por vez, com o motivo explicado na tela. Nada é pedido no
+         carregamento da página: só quando o usuário toca no botão.
+         O estado fica em localStorage para não perguntar de novo a cada
+         abertura — se já estava liberado, tentamos religar em silêncio. */
+      var PERM_KEY="aviar-perms-v1";
+      function loadPermStore(){
+        try{ var s=JSON.parse(localStorage.getItem(PERM_KEY)||"{}"); return s||{}; }
+        catch(e){ return {}; }
+      }
+      function savePermStore(){
+        try{ localStorage.setItem(PERM_KEY, JSON.stringify(state.perm)); }catch(e){}
+      }
+      function permLabel(v){
+        return v==="granted" ? "ativado" : v==="denied" ? "negado" : "pendente";
+      }
+      function renderPerms(){
+        document.querySelectorAll(".perm-row").forEach(function(row){
+          var key=row.getAttribute("data-perm"), v=state.perm[key];
+          var st=row.querySelector("[data-st]");
+          st.textContent = v==="granted" ? "✓ ativado" : v==="denied" ? "✕ negado — toque em “Tentar de novo”" : "pendente";
+          st.className = "st " + (v==="granted" ? "ok" : v==="denied" ? "no" : "wait");
+          var btn=row.querySelector("[data-act]");
+          btn.textContent = v==="granted" ? "Ativado ✓" : v==="denied" ? "Tentar de novo" : btn.getAttribute("data-label") || btn.textContent;
+          btn.disabled = v==="granted";
+        });
+        var done = state.perm.gps!=="unknown" || state.perm.motion!=="unknown" || state.perm.cam!=="unknown";
+        var allSet = state.perm.gps==="granted" && state.perm.motion==="granted" && state.perm.cam==="granted";
+        var skipped = loadPermStore().skipped;
+        if(allSet || skipped || (done && state.perm.gps==="denied" && state.perm.motion==="denied" && state.perm.cam==="denied")){
+          finishPerms();
         }
-
-        /* Bússola / orientação */
-        function startOrientation(){
-          window.addEventListener("deviceorientationabsolute", onOrient, true);
-          window.addEventListener("deviceorientation", onOrient, true);
-        }
-        if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
-          DeviceOrientationEvent.requestPermission().then(function(res){
-            if(res==="granted") startOrientation();
-          }).catch(function(){});
-        } else { startOrientation(); }
-
-        /* Câmera */
-        if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
-          navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" }, audio:false })
-            .then(function(stream){
-              var v=$("cam"); v.srcObject=stream; state.camOn=true;
-              $("stage").classList.add("cam-on");
-            }).catch(function(){ /* sem câmera: céu simulado continua */ });
+        if(allSet){
+          $("permsSummary").innerHTML="<b>Sensores prontos.</b> GPS, bússola e câmera ativos — aponte o celular para o céu.";
+        } else if(done){
+          var missing=[];
+          if(state.perm.gps!=="granted") missing.push("GPS");
+          if(state.perm.motion!=="granted") missing.push("bússola");
+          if(state.perm.cam!=="granted") missing.push("câmera");
+          $("permsSummary").innerHTML="<b>Modo parcial:</b> sem "+esc(missing.join(", "))+" — lista e radar funcionam com a posição de referência (Americana-SP).";
         }
       }
+      function finishPerms(){
+        $("onboardBox").style.display="none";
+        $("onboardDone").style.display="flex";
+      }
+      function reopenPerms(){
+        $("onboardDone").style.display="none";
+        $("onboardBox").style.display="block";
+        renderPerms();
+      }
+      var gpsWatchId=null;
+      function requestGPS(){
+        var btn=document.querySelector('[data-act="gps"]'); if(btn){ btn.disabled=true; btn.textContent="Pedindo GPS…"; }
+        if(!navigator.geolocation){
+          state.perm.gps="denied"; savePermStore(); renderPerms();
+          $("stageMsg").textContent="Este aparelho/navegador não tem GPS. Mostro o tráfego de "+FALLBACK.label+".";
+          fetchPlanes(); return;
+        }
+        function onPos(pos){
+          state.lat=pos.coords.latitude; state.lon=pos.coords.longitude;
+          state.gpsAlt=pos.coords.altitude; state.gpsAcc=pos.coords.accuracy;
+          state.sensorsOn=true; state.perm.gps="granted"; savePermStore(); renderPerms();
+          $("chipGps").innerHTML="GPS <b>±"+Math.round(pos.coords.accuracy)+" m</b>";
+          $("chipGps").classList.remove("warn");
+          fetchPlanes();
+        }
+        function onErr(){
+          state.perm.gps="denied"; savePermStore(); renderPerms();
+          $("chipGps").innerHTML="GPS <b>negado</b>";
+          $("chipGps").classList.add("warn");
+          $("stageMsg").textContent="GPS negado. Sem ele, mostro o tráfego de "+FALLBACK.label+" — ou veja a demonstração. Você pode tentar de novo no cartão de permissões.";
+          fetchPlanes();
+        }
+        navigator.geolocation.getCurrentPosition(onPos, onErr, { enableHighAccuracy:true, timeout:15000, maximumAge:5000 });
+        if(gpsWatchId==null){
+          gpsWatchId=navigator.geolocation.watchPosition(onPos, function(){}, { enableHighAccuracy:true, maximumAge:5000, timeout:15000 });
+        }
+      }
+      function startOrientation(){
+        window.addEventListener("deviceorientationabsolute", onOrient, true);
+        window.addEventListener("deviceorientation", onOrient, true);
+      }
+      function requestMotion(){
+        var btn=document.querySelector('[data-act="motion"]'); if(btn){ btn.disabled=true; btn.textContent="Pedindo bússola…"; }
+        function done(granted){
+          state.perm.motion = granted ? "granted" : "denied"; savePermStore(); renderPerms();
+          if(!granted) $("chipHead").innerHTML="Bússola <b>negada</b>";
+        }
+        if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
+          /* iOS: só pode ser chamado a partir de um toque — este botão é o toque. */
+          DeviceOrientationEvent.requestPermission().then(function(res){
+            if(res==="granted"){ startOrientation(); done(true); }
+            else done(false);
+          }).catch(function(){ done(false); });
+        } else {
+          startOrientation(); done(true);
+        }
+      }
+      function requestCam(){
+        var btn=document.querySelector('[data-act="cam"]'); if(btn){ btn.disabled=true; btn.textContent="Pedindo câmera…"; }
+        if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+          state.perm.cam="denied"; savePermStore(); renderPerms(); return;
+        }
+        navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" }, audio:false })
+          .then(function(stream){
+            var v=$("cam"); v.srcObject=stream; state.camOn=true;
+            $("stage").classList.add("cam-on");
+            state.perm.cam="granted"; savePermStore(); renderPerms();
+          })
+          .catch(function(){
+            state.perm.cam="denied"; savePermStore(); renderPerms();
+            $("stageMsg").textContent="Câmera negada — o modo AR continua com o céu simulado. A lista, o radar e o 3D funcionam normalmente.";
+          });
+      }
+      document.querySelectorAll(".perm-row [data-act]").forEach(function(btn){
+        btn.setAttribute("data-label", btn.textContent);
+        btn.addEventListener("click", function(){
+          var k=btn.getAttribute("data-act");
+          if(k==="gps") requestGPS();
+          else if(k==="motion") requestMotion();
+          else if(k==="cam") requestCam();
+        });
+      });
+      $("btnSkipPerms").addEventListener("click", function(){
+        var s=loadPermStore(); s.skipped=true;
+        try{ localStorage.setItem(PERM_KEY, JSON.stringify(s)); }catch(e){}
+        finishPerms();
+        $("permsSummary").innerHTML="<b>Sem sensores.</b> Lista e radar usam a posição de referência (Americana-SP). Toque em “Permissões” para ativar depois.";
+        fetchPlanes();
+      });
+      $("btnReopenPerms").addEventListener("click", reopenPerms);
+      /* Restaura permissões já concedidas em visitas anteriores — sem pedir nada novo. */
+      (function restorePerms(){
+        var s=loadPermStore();
+        if(s.gps==="granted" || s.motion==="granted" || s.cam==="granted"){
+          if(s.gps==="granted"){ state.perm.gps="granted"; requestGPS(); }
+          if(s.motion==="granted"){ state.perm.motion="granted"; startOrientation(); }
+          if(s.cam==="granted"){ state.perm.cam="granted"; requestCam(); }
+          if(s.skipped) finishPerms();
+          renderPerms();
+        }
+      })();
 
+      /* ============================== sensores (legado: bússola) ============================== */
       var smoothHeading=null;
       function onOrient(e){
         var h=null;
@@ -904,6 +1308,38 @@
         ctx.textAlign="right";
         ctx.fillText(state.radiusKm+" km", C+R-8, C-12);
         ctx.textAlign="center";
+        /* rota do avião selecionado: arco origem → destino no radar */
+        var selPlane = state.planes.filter(function(pp){ return pp.id===state.selectedId; })[0];
+        if(selPlane){
+          var ends=routeEndpointsLocal(selPlane);
+          if(ends){
+            var kmPerPx=R/state.radiusKm;
+            function rp(pt){ return { x:C+pt.x*kmPerPx, y:C+pt.z*kmPerPx }; }
+            var a=rp(ends.from), b=rp(ends.to);
+            var mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+            var dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
+            var lift=Math.min(70, len*0.18);
+            var cxp=mx+(-dy/len)*lift, cyp=my+(dx/len)*lift;
+            ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.quadraticCurveTo(cxp,cyp,b.x,b.y);
+            ctx.strokeStyle="#f59e0b"; ctx.lineWidth=3; ctx.setLineDash([8,6]); ctx.stroke(); ctx.setLineDash([]);
+            /* marcadores de origem/destino */
+            ctx.fillStyle="#f59e0b";
+            ctx.beginPath(); ctx.arc(a.x,a.y,6,0,Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(b.x,b.y,6,0,Math.PI*2); ctx.fill();
+            ctx.font="700 17px 'JetBrains Mono', monospace"; ctx.textAlign="center";
+            ctx.fillStyle = dark ? "#fcd34d" : "#92400e";
+            var fcode=selPlane.route.from.iata_code||selPlane.route.from.icao_code||"";
+            var tcode=selPlane.route.to.iata_code||selPlane.route.to.icao_code||"";
+            ctx.fillText(fcode, a.x, a.y-12); ctx.fillText(tcode, b.x, b.y-12);
+            /* posição atual do avião sobre a rota */
+            var prog=routeProgress(selPlane);
+            if(prog){
+              var qx=a.x+(b.x-a.x)*prog.frac, qy=a.y+(b.y-a.y)*prog.frac;
+              ctx.beginPath(); ctx.arc(qx,qy,9,0,Math.PI*2);
+              ctx.strokeStyle="#f59e0b"; ctx.lineWidth=2.5; ctx.stroke();
+            }
+          }
+        }
         /* aviões */
         state.planes.forEach(function(p){
           if(p.bearing==null || p.distKm==null) return;
@@ -953,18 +1389,29 @@
       function renderList(){
         var box=$("cards"); box.innerHTML="";
         $("emptyList").style.display = state.planes.length? "none":"block";
+        if(state.dataStatus==="loading" && state.planes.length===0){
+          for(var s=0;s<3;s++){
+            var sk=document.createElement("div");
+            sk.className="skel"; sk.setAttribute("aria-hidden","true");
+            sk.innerHTML='<div class="l1"></div><div class="l2"></div><div class="l3"></div>';
+            box.appendChild(sk);
+          }
+          return;
+        }
         state.planes.forEach(function(p){
           var b=document.createElement("button");
           b.type="button"; b.className="card";
           b.innerHTML=
-            '<span class="row1"><span class="flight">'+esc(p.callsign)+'</span>'+
+            '<span class="thumbwrap">'+photoThumbHtml(p)+
+            '<span class="grow"><span class="row1"><span class="flight">'+esc(p.callsign)+'</span>'+
             (p.airline? '<span class="airline">'+esc(p.airline)+'</span>':"")+
             (p.demo? '<span class="badge-sim">SIMULAÇÃO</span>':"")+
             '<span class="dist">'+(p.distKm!=null? p.distKm.toFixed(1)+" km":"")+'</span></span>'+
             '<span class="model" style="display:block">'+esc(p.typeName)+(p.reg? " · matrícula "+esc(p.reg):"")+'</span>'+
             '<span class="route">'+routeText(p)+'</span>'+
             '<span class="stats"><span>ALT '+fmt(p.altFt)+' ft</span><span>VEL '+fmt(p.speedKmh)+' km/h</span>'+
-            '<span>RUMO '+fmt(p.track)+'°</span><span>'+(p.bearing!=null? cardinal(p.bearing)+" "+Math.round(p.bearing)+"°":"")+'</span></span>';
+            '<span>RUMO '+fmt(p.track)+'°</span><span>'+(p.bearing!=null? cardinal(p.bearing)+" "+Math.round(p.bearing)+"°":"")+'</span></span>'+
+            '</span></span>';
           b.addEventListener("click", function(){ selectPlane(p.id, true); });
           box.appendChild(b);
         });
@@ -979,7 +1426,7 @@
         var p=currentSelected();
         if(p) renderSheet(p);
         if(open){ $("sheet").classList.add("open"); $("sheetBack").classList.add("open"); }
-        drawRadar(); renderAR();
+        drawRadar(); renderAR(); update3D();
       }
       function closeSheet(){
         $("sheet").classList.remove("open"); $("sheetBack").classList.remove("open");
@@ -1002,6 +1449,45 @@
           $("dRouteNote").textContent="A base gratuita de rotas não tem a origem/destino deste voo. Companhia e número do voo acima são reais (prefixo do callsign).";
         }
         $("dRouteDist").textContent=p.distKm!=null? "a "+p.distKm.toFixed(1)+" km de você":"";
+        /* progresso da rota */
+        var prog=routeProgress(p);
+        var progBox=$("dRouteProg");
+        if(prog){
+          progBox.style.display="block";
+          $("dProgBar").style.width=Math.round(prog.frac*100)+"%";
+          $("dProgLeft").textContent="Já voou "+prog.flownKm.toFixed(0)+" km · faltam "+prog.remainKm.toFixed(0)+" km";
+          $("dProgPct").innerHTML="<b>"+Math.round(prog.frac*100)+"%</b> do trajeto";
+        } else {
+          progBox.style.display="none";
+        }
+        /* foto da aeronave */
+        var photoBox=$("dPhotoBox");
+        function showNoPhoto(){
+          photoBox.style.display="block";
+          photoBox.innerHTML='<div class="no-photo">'+SILHOUETTE_SVG+'<span><b>Sem foto desta aeronave.</b><br/>A base gratuita de fotos não tem registro desta matrícula. O modelo e os dados do voo acima são reais.</span></div>';
+        }
+        if(p.reg){
+          var key=p.reg.toUpperCase();
+          var cached=state.photos[key];
+          photoBox.style.display="block";
+          if(cached){
+            photoBox.innerHTML='<img id="dPhoto" src="'+esc(cached.src)+'" alt="Foto da aeronave '+esc(p.callsign)+'" loading="lazy" /><figcaption id="dPhotoCap"></figcaption>';
+            var cap=$("dPhotoCap");
+            cap.innerHTML="Foto: "+(cached.photographer? esc(cached.photographer)+" · ":"")+'<a href="'+esc(cached.link||"https://www.planespotters.net")+'" target="_blank" rel="noopener">planespotters.net</a>';
+          } else {
+            photoBox.innerHTML='<div class="no-photo">'+SILHOUETTE_SVG+'<span>Buscando foto da aeronave…</span></div>';
+            fetchPhoto(p, function(ph){
+              if(state.selectedId!==p.id) return;
+              if(ph){
+                photoBox.innerHTML='<img id="dPhoto" src="'+esc(ph.src)+'" alt="Foto da aeronave '+esc(p.callsign)+'" loading="lazy" /><figcaption id="dPhotoCap"></figcaption>';
+                var cap2=$("dPhotoCap");
+                cap2.innerHTML="Foto: "+(ph.photographer? esc(ph.photographer)+" · ":"")+'<a href="'+esc(ph.link||"https://www.planespotters.net")+'" target="_blank" rel="noopener">planespotters.net</a>';
+              } else showNoPhoto();
+            });
+          }
+        } else {
+          showNoPhoto();
+        }
         var vr = p.vrFpm==null? "—" : (p.vrFpm>150? "Subindo "+fmt(p.vrFpm)+" ft/min" : (p.vrFpm<-150? "Descendo "+fmt(Math.abs(p.vrFpm))+" ft/min" : "Nivelado"));
         $("dGrid").innerHTML=
           cell("Distância de você", p.distKm!=null? p.distKm.toFixed(1)+' <small>km</small>':"—")+
@@ -1018,6 +1504,249 @@
       $("btnCloseSheet").addEventListener("click", closeSheet);
       $("sheetBack").addEventListener("click", closeSheet);
 
+      /* ============================== vista 3D (Three.js) ============================== */
+      /* Escala honesta: 1 unidade = 1 km na horizontal, altitude em km reais
+         (um avião a 10.000 m fica a 10 unidades de altura). O tamanho do
+         modelo é ampliado (um 737 real teria 0,04 unidades e seria invisível)
+         e a etiqueta indica isso na tela. Posição = rumo + distância + altitude
+         reais em relação a você. Three.js r160 está em vendor/ (sem CDN). */
+      var T3=null, renderer3d=null, scene3d=null, camera3d=null;
+      var threeReady=false, threeFailed=false, threeLoading=false;
+      var planeMeshes={}, labelSprites={}, routeLine3d=null, routeEnds3d=[];
+      var orbit={ yaw:0, pitch:0.42, dist:90 };
+      var AIRLINE_COLORS={ AZU:0x0057b8, GLO:0xff6b00, TAM:0xe30613, LAN:0xe30613, LA:0xe30613, AAL:0x9e1b32, UAL:0x1a3a6b, DAL:0xc8102e, TAP:0x006b3f, BAW:0x1f2a5c, AFR:0x002157, KLM:0x00a1de, DLH:0x05164d, THY:0xe81932, QTR:0x5c0632, UAE:0xd71920 };
+      function airlineColor(p){
+        if(!p.callsign) return 0x0284c7;
+        var code=p.callsign.replace(/[^A-Z]/g,"").slice(0,3);
+        return AIRLINE_COLORS[code]||0x0284c7;
+      }
+      function buildPlaneMesh(p){
+        var THREE=T3;
+        var g=new THREE.Group();
+        var color=airlineColor(p);
+        var body=new THREE.MeshLambertMaterial({ color:0xe9eef3 });
+        var accent=new THREE.MeshLambertMaterial({ color:color });
+        var dark=new THREE.MeshLambertMaterial({ color:0x334155 });
+        var fus=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,1.0,10), body);
+        fus.rotation.x=Math.PI/2; g.add(fus);
+        var nose=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.28,10), body);
+        nose.rotation.x=Math.PI/2; nose.position.z=0.64; g.add(nose);
+        var tail=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.22,10), body);
+        tail.rotation.x=-Math.PI/2; tail.position.z=-0.61; g.add(tail);
+        var wing=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.025,0.3), body);
+        wing.position.set(0,0,-0.05); g.add(wing);
+        var wingTipL=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.16,0.12), accent);
+        wingTipL.position.set(0.86,0.05,-0.05); g.add(wingTipL);
+        var wingTipR=wingTipL.clone(); wingTipR.position.x=-0.86; g.add(wingTipR);
+        var fin=new THREE.Mesh(new THREE.BoxGeometry(0.025,0.42,0.3), accent);
+        fin.position.set(0,0.2,-0.55); g.add(fin);
+        var stab=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.02,0.2), body);
+        stab.position.set(0,0.06,-0.58); g.add(stab);
+        var engGeo=new THREE.CylinderGeometry(0.06,0.06,0.24,8);
+        var engL=new THREE.Mesh(engGeo, dark); engL.rotation.x=Math.PI/2; engL.position.set(0.42,-0.12,0.05); g.add(engL);
+        var engR=engL.clone(); engR.position.x=-0.42; g.add(engR);
+        g.userData.planeId=p.id;
+        return g;
+      }
+      function makeLabelSprite(text, sub, selected){
+        var THREE=T3;
+        var cv=document.createElement("canvas"); cv.width=256; cv.height=80;
+        var ctx=cv.getContext("2d");
+        ctx.fillStyle= selected? "rgba(46,32,2,.92)" : "rgba(4,20,38,.85)";
+        if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(2,2,252,76,14); ctx.fill(); }
+        else ctx.fillRect(2,2,252,76);
+        ctx.strokeStyle= selected? "#fbbf24" : "rgba(147,205,253,.7)"; ctx.lineWidth=3; ctx.stroke();
+        ctx.fillStyle="#fff"; ctx.font="700 34px 'JetBrains Mono', monospace"; ctx.textAlign="center";
+        ctx.fillText(text, 128, 38);
+        ctx.fillStyle="#a9cbe8"; ctx.font="600 22px 'JetBrains Mono', monospace";
+        ctx.fillText(sub||"", 128, 66);
+        var tex=new THREE.CanvasTexture(cv);
+        var mat=new THREE.SpriteMaterial({ map:tex, transparent:true, depthTest:false });
+        var sp=new THREE.Sprite(mat);
+        sp.renderOrder=10;
+        return sp;
+      }
+      function init3D(){
+        if(threeReady || threeLoading || threeFailed) return;
+        threeLoading=true;
+        import("./vendor/three.module.js").then(function(THREE){
+          T3=THREE;
+          var stage=$("stage3d");
+          renderer3d=new THREE.WebGLRenderer({ antialias:true, alpha:false });
+          renderer3d.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+          renderer3d.setSize(stage.clientWidth, stage.clientHeight);
+          stage.appendChild(renderer3d.domElement);
+          scene3d=new THREE.Scene();
+          scene3d.background=new THREE.Color(0x8fc3e8);
+          scene3d.fog=new THREE.Fog(0xcfe8fa, 120, 420);
+          camera3d=new THREE.PerspectiveCamera(58, stage.clientWidth/stage.clientHeight, 0.1, 900);
+          /* céu em gradiente (esfera interna) */
+          var skyGeo=new THREE.SphereGeometry(420, 24, 16);
+          var skyMat=new THREE.ShaderMaterial({
+            side:THREE.BackSide, depthWrite:false, fog:false,
+            uniforms:{ top:{ value:new THREE.Color(0x2f6fb2) }, mid:{ value:new THREE.Color(0x7db9e8) }, bot:{ value:new THREE.Color(0xd9edfb) } },
+            vertexShader:"varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+            fragmentShader:"varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 bot; void main(){ float h=normalize(vP).y; vec3 c = h>0.12 ? mix(mid, top, smoothstep(0.12,0.65,h)) : mix(bot, mid, smoothstep(-0.08,0.12,h)); gl_FragColor=vec4(c,1.0); }"
+          });
+          scene3d.add(new THREE.Mesh(skyGeo, skyMat));
+          /* luz */
+          scene3d.add(new THREE.HemisphereLight(0xdceeff, 0x1d3a2a, 0.9));
+          var sun=new THREE.DirectionalLight(0xfff2cf, 1.1); sun.position.set(60,120,40); scene3d.add(sun);
+          /* solo */
+          var groundR=Math.max(state.radiusKm, 100);
+          var ground=new THREE.Mesh(new THREE.CircleGeometry(groundR, 64),
+            new THREE.MeshLambertMaterial({ color:0x2e5d43 }));
+          ground.rotation.x=-Math.PI/2; ground.position.y=0; scene3d.add(ground);
+          /* anéis de distância no solo */
+          var ringMat=new THREE.LineBasicMaterial({ color:0x9fc6e8, transparent:true, opacity:0.55 });
+          [1/3,2/3,1].forEach(function(f){
+            var pts=[]; for(var a=0;a<=64;a++){ var t=a/64*Math.PI*2; pts.push(new THREE.Vector3(Math.sin(t)*groundR*f, 0.06, -Math.cos(t)*groundR*f)); }
+            scene3d.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), ringMat));
+          });
+          /* você no centro */
+          var you=new THREE.Mesh(new THREE.ConeGeometry(1.2,3.2,12), new THREE.MeshLambertMaterial({ color:0xf59e0b }));
+          you.position.set(0,1.6,0); scene3d.add(you);
+          var youRing=new THREE.Mesh(new THREE.TorusGeometry(2.2,0.18,8,40), new THREE.MeshBasicMaterial({ color:0xf59e0b }));
+          youRing.rotation.x=Math.PI/2; youRing.position.y=0.1; scene3d.add(youRing);
+          bind3DControls(stage);
+          threeReady=true; threeLoading=false;
+          update3D(); layout3D();
+        }).catch(function(){
+          threeFailed=true; threeLoading=false;
+          var e=$("err3d");
+          e.style.display="flex";
+          e.textContent="Não consegui carregar o motor 3D neste aparelho. O radar e a lista continuam funcionando.";
+        });
+      }
+      function layout3D(){
+        if(!renderer3d || !camera3d) return;
+        var stage=$("stage3d");
+        var w=stage.clientWidth, h=stage.clientHeight;
+        if(!w||!h) return;
+        renderer3d.setSize(w,h);
+        camera3d.aspect=w/h; camera3d.updateProjectionMatrix();
+      }
+      function bind3DControls(stage){
+        var dragging=false, lastX=0, lastY=0, pinchD=0;
+        stage.addEventListener("pointerdown", function(ev){
+          dragging=true; lastX=ev.clientX; lastY=ev.clientY; stage.setPointerCapture(ev.pointerId);
+        });
+        stage.addEventListener("pointermove", function(ev){
+          if(!dragging) return;
+          var dx=ev.clientX-lastX, dy=ev.clientY-lastY;
+          lastX=ev.clientX; lastY=ev.clientY;
+          orbit.yaw -= dx*0.005;
+          orbit.pitch = Math.max(0.05, Math.min(1.45, orbit.pitch + dy*0.004));
+          state.followCompass=false; syncFollowBtn();
+        });
+        function endDrag(){ dragging=false; }
+        stage.addEventListener("pointerup", endDrag);
+        stage.addEventListener("pointercancel", endDrag);
+        stage.addEventListener("wheel", function(ev){
+          ev.preventDefault();
+          orbit.dist=Math.max(8, Math.min(260, orbit.dist*(ev.deltaY>0?1.12:0.89)));
+        }, { passive:false });
+        stage.addEventListener("click", function(ev){
+          if(!renderer3d) return;
+          var rect=renderer3d.domElement.getBoundingClientRect();
+          var mx=((ev.clientX-rect.left)/rect.width)*2-1;
+          var my=-((ev.clientY-rect.top)/rect.height)*2+1;
+          var ray=new T3.Raycaster();
+          ray.setFromCamera({ x:mx, y:my }, camera3d);
+          var hits=ray.intersectObjects(Object.keys(planeMeshes).map(function(k){ return planeMeshes[k]; }), true);
+          if(hits.length){
+            var g=hits[0].object; while(g && !g.userData.planeId) g=g.parent;
+            if(g) selectPlane(g.userData.planeId, true);
+          }
+        });
+      }
+      function syncFollowBtn(){
+        var b=$("btnFollowCompass");
+        b.textContent="Seguir bússola: "+(state.followCompass? "ligado":"desligado");
+      }
+      $("btnFollowCompass").addEventListener("click", function(){
+        state.followCompass=!state.followCompass;
+        if(state.followCompass && state.heading==null){
+          $("hint3d").textContent="Bússola ainda sem leitura — ative a bússola nas permissões e aponte o celular.";
+        } else if(state.followCompass){
+          $("hint3d").textContent="Câmera seguindo a bússola — arraste para voltar ao modo manual.";
+        }
+        syncFollowBtn();
+      });
+      function update3D(){
+        if(!threeReady) return;
+        var seen={};
+        state.planes.forEach(function(p){
+          if(p.bearing==null || p.distKm==null) return;
+          seen[p.id]=true;
+          var mesh=planeMeshes[p.id];
+          if(!mesh){ mesh=buildPlaneMesh(p); planeMeshes[p.id]=mesh; scene3d.add(mesh); }
+          var a=toRad(p.bearing);
+          var x=Math.sin(a)*p.distKm, z=-Math.cos(a)*p.distKm;
+          var y=Math.max((p.altM||0)/1000, 0.25);
+          mesh.position.set(x,y,z);
+          mesh.rotation.set(0, Math.PI-toRad(p.track||0), 0);
+          var s=Math.max(0.5, Math.min(3.2, p.distKm*0.09));
+          mesh.scale.setScalar(s);
+          var sel=p.id===state.selectedId;
+          mesh.traverse(function(o){ if(o.isMesh) o.material.emissive = o.material.emissive || new T3.Color(0x000000); });
+          mesh.children.forEach(function(c){ if(c.material && c.material.emissive) c.material.emissive.setHex(sel? 0x664400 : 0x000000); });
+          var sp=labelSprites[p.id];
+          var label=p.callsign, sub=(p.distKm!=null? p.distKm.toFixed(1)+" km · ":"")+fmt(p.altFt)+" ft";
+          if(!sp){
+            sp=makeLabelSprite(label, sub, sel); labelSprites[p.id]=sp; scene3d.add(sp);
+          }
+          sp.position.set(x, y + s*0.9, z);
+          sp.scale.set(Math.max(4, p.distKm*0.16), Math.max(1.25, p.distKm*0.05), 1);
+          sp.material.map.dispose();
+          sp.material.map=makeLabelSprite(label, sub, sel).material.map;
+        });
+        Object.keys(planeMeshes).forEach(function(id){
+          if(!seen[id]){
+            scene3d.remove(planeMeshes[id]); delete planeMeshes[id];
+            if(labelSprites[id]){ scene3d.remove(labelSprites[id]); delete labelSprites[id]; }
+          }
+        });
+        /* arco da rota do avião selecionado */
+        if(routeLine3d){ scene3d.remove(routeLine3d); routeLine3d=null; }
+        routeEnds3d.forEach(function(o){ scene3d.remove(o); }); routeEnds3d=[];
+        var selP=state.planes.filter(function(pp){ return pp.id===state.selectedId; })[0];
+        if(selP){
+          var ends=routeEndpointsLocal(selP);
+          if(ends){
+            var from=new T3.Vector3(ends.from.x, 0.15, ends.from.z);
+            var to=new T3.Vector3(ends.to.x, 0.15, ends.to.z);
+            var mid=from.clone().add(to).multiplyScalar(0.5);
+            mid.y=Math.max(3, from.distanceTo(to)*0.12);
+            var curve=new T3.QuadraticBezierCurve3(from, mid, to);
+            routeLine3d=new T3.Line(
+              new T3.BufferGeometry().setFromPoints(curve.getPoints(48)),
+              new T3.LineBasicMaterial({ color:0xf59e0b, linewidth:2 }));
+            scene3d.add(routeLine3d);
+            [from,to].forEach(function(pt){
+              var dot=new T3.Mesh(new T3.SphereGeometry(0.9,12,12), new T3.MeshBasicMaterial({ color:0xf59e0b }));
+              dot.position.copy(pt); scene3d.add(dot); routeEnds3d.push(dot);
+            });
+          }
+        }
+        var hud=$("hud3dCount");
+        hud.textContent=state.planes.length+" aviões · raio "+state.radiusKm+" km";
+      }
+      function render3D(){
+        if(!threeReady || state.view!=="3d") return;
+        if(state.followCompass && state.heading!=null){
+          orbit.yaw=toRad(norm360(state.heading+180));
+        }
+        var d=orbit.dist;
+        camera3d.position.set(
+          Math.sin(orbit.yaw)*Math.cos(orbit.pitch)*d,
+          Math.sin(orbit.pitch)*d,
+          Math.cos(orbit.yaw)*Math.cos(orbit.pitch)*d
+        );
+        camera3d.lookAt(0, 2, 0);
+        renderer3d.render(scene3d, camera3d);
+      }
+
       /* ============================== view tabs ============================== */
       document.querySelectorAll(".tabs button").forEach(function(btn){
         btn.addEventListener("click", function(){
@@ -1027,8 +1756,10 @@
           $("arView").classList.toggle("hide", state.view!=="ar");
           $("radarView").classList.toggle("show", state.view==="radar");
           $("listView").classList.toggle("show", state.view==="list");
+          $("view3d").classList.toggle("show", state.view==="3d");
           if(state.view==="radar") drawRadar();
           if(state.view==="ar") renderAR();
+          if(state.view==="3d"){ init3D(); setTimeout(layout3D, 50); update3D(); }
         });
       });
 
@@ -1037,27 +1768,36 @@
         state.radiusKm=Number(this.value);
         $("radiusLabel").textContent=state.radiusKm+" km";
       });
-      $("radiusRange").addEventListener("change", function(){ fetchPlanes(); drawRadar(); });
+      document.querySelectorAll(".radius-chips button").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var r=Number(btn.getAttribute("data-radius"));
+          state.radiusKm=r;
+          $("radiusRange").value=r; $("radiusLabel").textContent=r+" km";
+          document.querySelectorAll(".radius-chips button").forEach(function(b){ b.setAttribute("aria-pressed", String(b===btn)); });
+          fetchPlanes(); drawRadar();
+        });
+      });
       $("sortSel").addEventListener("change", function(){
         state.sortBy=this.value; state.planes=sortPlanes(state.planes); renderList();
       });
       $("btnRefresh").addEventListener("click", function(){ fetchPlanes(); });
-      $("btnSensors").addEventListener("click", enableSensors);
-      $("btnDemo").addEventListener("click", function(){
+      function startDemo(){
         state.demo=true;
         if(state.lat==null){ /* demo usa a referência */ }
         $("chipGps").innerHTML="GPS <b>demonstração</b>";
         $("chipGps").classList.add("warn");
-        $("ctaBox").querySelector(".txt strong").textContent="Modo demonstração ativo";
-        $("ctaBox").querySelector(".txt span").textContent="Aviões simulados ao redor de Americana-SP, só para testar a interface. Ative os sensores para ver tráfego real.";
+        finishPerms();
+        $("permsSummary").innerHTML="<b>Modo demonstração ativo.</b> Aviões simulados ao redor de Americana-SP, só para testar a interface. Toque em “Permissões” para ativar os sensores e ver tráfego real.";
         state.planes=demoPlanes().map(enrich); state.lastFetch=null; afterData();
-      });
+      }
+      $("btnDemo").addEventListener("click", startDemo);
+      $("btnDemo2").addEventListener("click", startDemo);
 
       /* ============================== loops ============================== */
-      function loop(){ renderAR(); requestAnimationFrame(loop); }
+      function loop(){ renderAR(); render3D(); requestAnimationFrame(loop); }
       requestAnimationFrame(loop);
       setInterval(function(){ if(!state.demo) fetchPlanes(); }, 15000);
-      window.addEventListener("resize", function(){ drawRadar(); });
+      window.addEventListener("resize", function(){ drawRadar(); layout3D(); });
 
       /* primeira carga: tráfego real ao redor da referência, até o GPS chegar */
       fetchPlanes();
