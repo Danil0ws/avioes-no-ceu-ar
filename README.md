@@ -10,10 +10,12 @@ Webapp de realidade mista que mostra os aviões sobre você, com rota, destino, 
 
 ## Dados (APIs gratuitas, sem chave)
 
-- [airplanes.live](https://airplanes.live) — posições ADS-B ao vivo (com fallback para adsb.lol)
+- [adsb.lol](https://adsb.lol) — posições ADS-B ao vivo, buscadas através de um proxy same-origin (`api/adsb.js`, função serverless gratuita na Vercel, sem chave e sem segredo).
 - [adsbdb](https://www.adsbdb.com) — rota e modelo da aeronave
 
-Sem GPS, o app mostra o tráfego de referência de Americana-SP em modo Demo, claramente identificado. Sem token, sem conta, sem servidor: é um site 100% estático.
+**Por que o proxy?** O `airplanes.live` (fonte primária original) desligou a API gratuita em agosto de 2026 — hoje só responde para quem alimenta a rede, e sem isso devolve sempre `403 {"message":"Missing or invalid API key"}`. O `adsb.lol` continua aberto, mas não envia cabeçalhos CORS, então o navegador bloqueia a chamada direta (via curl funciona; no browser, não). A função `api/adsb.js` busca no servidor — onde CORS não se aplica — e devolve ao app na mesma origem. Se o proxy falhar, o app tenta a chamada direta e, se tudo falhar, avisa "API de voo indisponível" com o motivo, em vez de mostrar a demonstração no lugar dos dados reais.
+
+Sem GPS, o app mostra o tráfego de referência de Americana-SP em modo Demo, claramente identificado. Sem token, sem conta: o front é 100% estático e a única função de servidor é esse proxy de leitura.
 
 ## Rodar localmente
 

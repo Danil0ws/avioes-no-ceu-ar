@@ -316,6 +316,7 @@
         <span class="chip" id="chipGps">GPS <b>desligado</b></span>
         <span class="chip" id="chipHead">Bússola <b>—</b></span>
         <span class="chip" id="chipCount">Aviões <b>0</b></span>
+        <span class="chip" id="chipSrc">Fonte <b>—</b></span>
       </div>
 
       <div class="cta" id="ctaBox">
@@ -410,8 +411,8 @@
         <div class="body">
           <p><b>A ideia (estilo Skylight, em realidade mista):</b> o celular usa o <b>GPS</b> para saber onde você está e a <b>bússola/giroscópio</b> para saber para onde a câmera aponta. O app busca aeronaves reais ao redor via ADS-B e projeta cada uma na tela, na direção e na elevação certas — como uma etiqueta flutuando no céu.</p>
           <ul>
-            <li><b>Dados de voo (grátis, sem chave):</b> <code>airplanes.live</code> e <code>adsb.lol</code> — redes comunitárias ADS-B. Trazem posição, altitude, velocidade, rumo, código do voo, matrícula e tipo da aeronave.</li>
-            <li><b>Rota (origem → destino):</b> buscada pela API gratuita de rotas do <code>adsb.lol</code> a partir do número do voo. Quando a rota não está na base, o app mostra companhia e número do voo e avisa que a rota não foi publicada.</li>
+            <li><b>Dados de voo (grátis, sem chave):</b> <code>adsb.lol</code> — rede comunitária ADS-B — buscada através de um proxy same-origin (<code>/api/adsb</code>, função serverless gratuita na Vercel). Traz posição, altitude, velocidade, rumo, código do voo, matrícula e tipo da aeronave. O <code>airplanes.live</code> foi removido: desde ago/2026 a API gratuita dele só responde para quem alimenta a rede, e sem isso devolve sempre 403.</li>
+            <li><b>Rota (origem → destino):</b> buscada pela API gratuita do <code>adsbdb.com</code> a partir do número do voo (com CORS liberado, chamada direta do navegador). Quando a rota não está na base, o app mostra companhia e número do voo e avisa que a rota não foi publicada.</li>
             <li><b>Posicionamento:</b> rumo (bearing) e distância calculados da sua posição até cada avião; a projeção na tela usa o campo de visão aproximado da câmera (~65°) e a elevação real da aeronave.</li>
             <li><b>Privacidade:</b> sua posição só é enviada como centro da consulta às APIs de voo. Nada é salvo.</li>
           </ul>
@@ -421,7 +422,7 @@
       </details>
 
       <footer>
-        Dados ADS-B comunitários (airplanes.live · adsb.lol) — podem ter atraso de alguns segundos e cobertura variável.<br />
+        Dados ADS-B comunitários (adsb.lol, via proxy same-origin) — podem ter atraso de alguns segundos e cobertura variável.<br />
         Altitude é barométrica; posição e rota são estimativas da fonte pública.
       </footer>
     </div>
@@ -539,7 +540,7 @@
         lat:null, lon:null, gpsAlt:null, gpsAcc:null, heading:null, pitch:0,
         planes:[], selectedId:null, radiusKm:60, sortBy:"dist",
         demo:false, camOn:false, sensorsOn:false, lastFetch:null, fetching:false,
-        routes:{}, view:"ar"
+        routes:{}, view:"ar", dataStatus:"idle", lastError:null
       };
       /* Posição de referência inicial: Americana-SP (cidade do usuário), só até o GPS responder */
       var FALLBACK={ lat:-22.7390, lon:-47.3310, label:"Americana-SP (referência)" };
@@ -587,6 +588,21 @@
         return p;
       }
 
+      /* ============================== fonte dos dados / status ============================== */
+      /* Estados: loading (buscando) · live (dados reais) · demo (simulados) · error (API fora).
+         A demonstração nunca é mostrada no lugar de dados reais sem avisar. */
+      function setDataStatus(status, detail){
+        state.dataStatus = status; state.lastError = detail||null;
+        var chip = $("chipSrc");
+        if(!chip) return;
+        if(status==="live") chip.innerHTML = "Fonte <b>ao vivo · adsb.lol</b>";
+        else if(status==="demo") chip.innerHTML = "Fonte <b>demonstração</b>";
+        else if(status==="loading") chip.innerHTML = "Fonte <b>buscando…</b>";
+        else if(status==="error") chip.innerHTML = "Fonte <b>indisponível</b>";
+        else chip.innerHTML = "Fonte <b>—</b>";
+        chip.classList.toggle("warn", status==="demo" || status==="error");
+      }
+
       /* ============================== fetch planes ============================== */
       function fetchPlanes(){
         if(state.fetching) return;
@@ -594,57 +610,88 @@
         var lon = state.lon!=null ? state.lon : FALLBACK.lon;
         if(state.demo){ state.planes = demoPlanes().map(enrich); afterData(); return; }
         state.fetching = true;
+        setDataStatus("loading");
+        $("stageMsg").textContent = "Buscando aviões ao redor de você…";
         var radiusNm = Math.max(10, Math.round(state.radiusKm/1.852));
+        /* Ordem das fontes (ver api/adsb.js para o porquê):
+           1. /api/adsb — proxy same-origin (função serverless gratuita na Vercel).
+              O adsb.lol não envia cabeçalhos CORS, então o navegador bloqueia a
+              chamada direta; pelo proxy o fetch é na mesma origem e funciona.
+           2. https://api.adsb.lol direto — funciona em contextos sem CORS
+              (ex.: WebView que não impõe CORS) ou se um dia o adsb.lol liberar CORS.
+           O airplanes.live foi removido da lista: desde ago/2026 a API gratuita
+           só responde para quem alimenta a rede (feeders); sem isso é sempre
+           403 {"message":"Missing or invalid API key"} — era a causa do app
+           não encontrar nenhum avião. */
         var urls=[
-          "https://api.airplanes.live/v2/point/"+lat.toFixed(4)+"/"+lon.toFixed(4)+"/"+radiusNm,
+          "/api/adsb?lat="+lat.toFixed(4)+"&lon="+lon.toFixed(4)+"&dist="+radiusNm,
           "https://api.adsb.lol/v2/lat/"+lat.toFixed(4)+"/lon/"+lon.toFixed(4)+"/dist/"+radiusNm
         ];
-        var i=0;
+        var i=0, errors=[];
         function tryNext(){
           if(i>=urls.length){
             state.fetching=false;
-            $("stageMsg").textContent = "Não consegui falar com as APIs de voo agora. Toque em “Atualizar agora” ou veja a demonstração.";
+            setDataStatus("error", errors.join(" · "));
+            $("stageMsg").textContent = "API de voo indisponível agora ("+errors.join("; ")+"). Nenhum avião real foi carregado — toque em “Ver demonstração” para testar a interface com aviões simulados.";
+            $("chipCount").innerHTML = "Aviões <b>0</b>";
             return;
           }
           fetch(urls[i], { headers:{ "Accept":"application/json" } })
-            .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); })
+            .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
             .then(function(j){
               var ac = j.ac||[];
               state.planes = ac.filter(function(a){ return a.lat!=null && a.lon!=null; })
                                .map(function(a){ return normalizeAdsb(a,false); }).map(enrich);
               state.fetching=false; state.lastFetch=new Date();
+              setDataStatus("live");
               afterData();
               fetchRoutes();
             })
-            .catch(function(){ i++; tryNext(); });
+            .catch(function(err){
+              var msg = (err && err.message) ? err.message : "falha de rede";
+              if(msg==="Failed to fetch") msg="sem resposta (CORS ou rede)";
+              errors.push((i===0?"proxy ":"direto ")+msg);
+              i++; tryNext();
+            });
         }
         tryNext();
       }
 
-      /* Rotas (origem/destino) via API gratuita do adsb.lol — melhor esforço */
+      /* Rotas (origem/destino) via adsbdb.com — melhor esforço.
+         O routeset do adsb.lol não serve mais: hoje devolve 201 com corpo
+         vazio e também não tem CORS. O adsbdb responde a rota por callsign
+         (GET /v0/callsign/{CALLSIGN}), é gratuito, sem chave, e envia
+         Access-Control-Allow-Origin: * — dá para chamar direto do navegador.
+         As rotas já buscadas ficam em cache (state.routes), então só os
+         voos novos geram chamadas. */
       function fetchRoutes(){
         var missing = state.planes.filter(function(p){ return p.callsign && p.callsign!=="—" && !state.routes[p.callsign]; })
-                                  .slice(0,30).map(function(p){ return { callsign:p.callsign }; });
+                                  .slice(0,8);
         if(!missing.length) return;
-        fetch("https://api.adsb.lol/api/0/routeset", {
-          method:"POST", headers:{ "Content-Type":"application/json", "Accept":"application/json" },
-          body: JSON.stringify({ planes: missing })
-        }).then(function(r){ if(!r.ok) throw new Error("routes"); return r.json(); })
-          .then(function(list){
-            if(!Array.isArray(list)) return;
-            list.forEach(function(item){
-              if(item && item.callsign && item.airports && item.airports.length>=2){
-                state.routes[item.callsign]={
-                  from:item.airports[0], to:item.airports[item.airports.length-1]
-                };
+        var done=0;
+        missing.forEach(function(p){
+          fetch("https://api.adsbdb.com/v0/callsign/"+encodeURIComponent(p.callsign), { headers:{ "Accept":"application/json" } })
+            .then(function(r){ if(!r.ok) throw new Error("adsbdb "+r.status); return r.json(); })
+            .then(function(j){
+              var fr = j && j.response && j.response.flightroute;
+              if(fr && fr.origin && fr.destination){
+                state.routes[p.callsign]={ from:fr.origin, to:fr.destination };
+              }
+            })
+            .catch(function(){ /* rota é opcional */ })
+            .then(function(){
+              done++;
+              if(done===missing.length){
+                state.planes.forEach(function(pl){ pl.route = state.routes[pl.callsign]||null; });
+                renderList(); if(state.selectedId) renderSheet(currentSelected());
               }
             });
-            state.planes.forEach(function(p){ p.route = state.routes[p.callsign]||null; });
-            renderList(); if(state.selectedId) renderSheet(currentSelected());
-          }).catch(function(){ /* rota é opcional */ });
+        });
       }
 
       function afterData(){
+        if(state.demo) setDataStatus("demo");
+        else if(state.dataStatus!=="error") setDataStatus("live");
         var sorted = sortPlanes(state.planes.slice());
         state.planes = sorted;
         $("chipCount").innerHTML = "Aviões <b>"+state.planes.length+"</b>";
@@ -655,9 +702,9 @@
           $("updatedLabel").textContent = "modo demonstração";
         }
         if(state.lat==null && !state.demo){
-          $("stageMsg").textContent = "Mostrando tráfego perto de "+FALLBACK.label+". Ative o GPS para usar a sua posição.";
+          $("stageMsg").textContent = "Mostrando tráfego real perto de "+FALLBACK.label+". Ative o GPS para usar a sua posição.";
         } else if(state.planes.length===0){
-          $("stageMsg").textContent = "Nenhum avião dentro de "+state.radiusKm+" km agora. Tente aumentar o raio.";
+          $("stageMsg").textContent = "Nenhum avião dentro de "+state.radiusKm+" km agora (dados ao vivo — a busca concluiu sem tráfego). Tente aumentar o raio.";
         } else {
           $("stageMsg").textContent = state.demo
             ? "DEMONSTRAÇÃO — aviões simulados para você testar a interface."
@@ -966,7 +1013,7 @@
           cell("Razão vertical", vr)+
           cell("Squawk", esc(p.squawk||"—"))+
           cell("Posição", p.lat.toFixed(3)+", "+p.lon.toFixed(3));
-        $("dFoot").textContent="Transponder ICAO24: "+(p.id||"—")+" · Fonte: ADS-B comunitário (airplanes.live / adsb.lol)"+(p.demo? " · Registro de demonstração, gerado no aparelho":"")+". Altitude barométrica reportada pela aeronave.";
+        $("dFoot").textContent="Transponder ICAO24: "+(p.id||"—")+" · Fonte: ADS-B comunitário (adsb.lol)"+(p.demo? " · Registro de demonstração, gerado no aparelho":"")+". Altitude barométrica reportada pela aeronave.";
       }
       $("btnCloseSheet").addEventListener("click", closeSheet);
       $("sheetBack").addEventListener("click", closeSheet);
