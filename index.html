@@ -183,6 +183,27 @@
         padding:4px 8px; border-radius:8px;
       }
       .stage.cam-on .fov-note{ display:none; }
+      #arCanvas{
+        position:absolute; inset:0; width:100%; height:100%; z-index:3;
+      }
+      .ar-hud{
+        position:absolute; top:44px; left:10px; z-index:5; pointer-events:none;
+        font-family:"JetBrains Mono",monospace; font-size:11px; color:#eaf5ff;
+        background:rgba(3,12,24,.6); padding:5px 9px; border-radius:8px; white-space:nowrap;
+      }
+      .ar-hud:empty{ display:none; }
+      .ar-calib{
+        position:absolute; left:50%; top:88px; transform:translateX(-50%); z-index:7;
+        background:rgba(46,32,2,.88); color:#fde68a; font-size:12.5px; font-weight:600;
+        padding:8px 13px; border-radius:999px; text-align:center; max-width:92%;
+      }
+      .ar-mode-toggle{ display:flex; gap:6px; flex-wrap:wrap; }
+      .ar-mode-toggle button{
+        appearance:none; border:1px solid var(--line); background:var(--panel); color:var(--ink2);
+        font:inherit; font-weight:700; font-size:13px; border-radius:999px; padding:8px 14px;
+        cursor:pointer; min-height:40px;
+      }
+      .ar-mode-toggle button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
 
       /* ---------- controls row ---------- */
       .controls{
@@ -511,10 +532,13 @@
         <div class="stage" id="stage">
           <div class="sky" aria-hidden="true"><div class="sun"></div><div class="clouds"></div></div>
           <video id="cam" autoplay playsinline muted></video>
+          <canvas id="arCanvas" aria-hidden="true"></canvas>
           <div class="compass" aria-hidden="true">
             <canvas id="compassCanvas" height="80"></canvas>
             <div class="needle"></div>
           </div>
+          <div class="ar-hud" id="arHud" aria-hidden="true"></div>
+          <div class="ar-calib" id="arCalib" style="display:none"></div>
           <div class="horizon" aria-hidden="true"><div class="line"></div><span class="pitch mono" id="pitchLabel">elevação 0°</span></div>
           <div class="crosshair" aria-hidden="true"><div class="ring"></div></div>
           <div id="markers"></div>
@@ -538,6 +562,12 @@
               <option value="alt">Maior altitude</option>
               <option value="speed">Mais rápido</option>
             </select>
+          </label>
+          <label>Aviões em AR
+            <span class="ar-mode-toggle" role="group" aria-label="Aviões em realidade aumentada">
+              <button type="button" data-armode="3d" aria-pressed="true">3D</button>
+              <button type="button" data-armode="flat" aria-pressed="false">Etiquetas</button>
+            </span>
           </label>
           <span class="spacer"></span>
           <span class="updated" id="updatedLabel">sem dados ainda</span>
@@ -596,6 +626,7 @@
             <li><b>Rota (origem → destino):</b> buscada pela API gratuita do <code>adsbdb.com</code> a partir do número do voo (com CORS liberado, chamada direta do navegador). Quando a rota não está na base, o app mostra companhia e número do voo e avisa que a rota não foi publicada. No radar e no 3D, a rota do avião selecionado aparece como arco âmbar, com o progresso do voo (km já voados / faltando).</li>
             <li><b>Fotos:</b> foto real da aeronave pela matrícula, da API pública e gratuita do <code>planespotters.net</code> (sem chave; quando o navegador é bloqueado, o app usa o proxy <code>/api/photo</code>). Se não houver foto daquela matrícula, o app mostra uma silhueta e avisa “sem foto” — nunca inventa imagem.</li>
             <li><b>Vista 3D:</b> cena Three.js (r160, arquivo local em <code>vendor/</code>) com céu, solo e os aviões na posição, direção e altitude reais (1 unidade = 1 km). Arraste para girar, role para zoom, toque em um avião para ver foto e rota.</li>
+            <li><b>AR em 3D:</b> no modo de realidade aumentada os aviões são modelos 3D (os mesmos do modo 3D) flutuando sobre a imagem da câmera, na direção e elevação reais — 1 unidade = 1 km, tamanho ampliado para dar para ver. A câmera virtual segue a bússola e a inclinação do celular (com suavização); sem bússola, arraste para olhar ao redor. Se o aparelho não tiver WebGL, o app usa as etiquetas planas. Toque em um avião 3D para ver foto e rota.</li>
             <li><b>Permissões:</b> o cartão no topo pede GPS, bússola e câmera uma por vez, explicando o motivo de cada uma. O estado fica salvo no aparelho para não perguntar de novo; dá para reabrir em “Permissões”.</li>
             <li><b>Posicionamento:</b> rumo (bearing) e distância calculados da sua posição até cada avião; a projeção na tela usa o campo de visão aproximado da câmera (~65°) e a elevação real da aeronave.</li>
             <li><b>Privacidade:</b> sua posição só é enviada como centro da consulta às APIs de voo. Nada é salvo.</li>
@@ -735,7 +766,9 @@
         routes:{}, view:"ar", dataStatus:"idle", lastError:null, liveSource:null,
         openskyDown:false,
         photos:{}, photoBusy:{}, perm:{gps:"unknown", cam:"unknown", motion:"unknown"},
-        followCompass:false
+        followCompass:false,
+        /* AR em 3D: "3d" usa os modelos Three.js sobre a câmera; "flat" usa as etiquetas planas */
+        arMode:"3d", arYawOff:0, arPitchOff:0, orientLastAt:0
       };
       /* Posição de referência inicial: Americana-SP (cidade do usuário), só até o GPS responder */
       var FALLBACK={ lat:-22.7390, lon:-47.3310, label:"Americana-SP (referência)" };
@@ -1008,7 +1041,7 @@
             ? "DEMONSTRAÇÃO — aviões simulados para você testar a interface."
             : "Mova o celular: os aviões aparecem na direção real em que estão voando.";
         }
-        renderList(); drawRadar(); update3D();
+        renderList(); drawRadar(); update3D(); updateAR3D();
         /* fotos das aeronaves visíveis (com cache por matrícula, no máx. 8 por atualização) */
         state.planes.slice(0,8).forEach(function(pl){
           if(pl.reg && state.photos[pl.reg.toUpperCase()]===undefined) fetchPhoto(pl, function(){ renderList(); if(state.selectedId===pl.id) renderSheet(pl); });
@@ -1167,20 +1200,25 @@
       })();
 
       /* ============================== sensores (legado: bússola) ============================== */
-      var smoothHeading=null;
+      var smoothHeading=null, smoothPitch=null;
       function onOrient(e){
         var h=null;
         if(typeof e.webkitCompassHeading==="number") h=e.webkitCompassHeading;
         else if(e.absolute && e.alpha!=null) h=norm360(360-e.alpha);
         else if(e.alpha!=null) h=norm360(360-e.alpha);
         if(h==null) return;
+        state.orientLastAt=Date.now();
         if(smoothHeading==null) smoothHeading=h;
         else {
           var d=angDiff(h, smoothHeading);
           smoothHeading=norm360(smoothHeading + d*0.25);
         }
         state.heading=smoothHeading;
-        if(e.beta!=null) state.pitch = e.beta; /* ~90 = celular em pé apontando ao horizonte */
+        if(e.beta!=null){
+          if(smoothPitch==null) smoothPitch=e.beta;
+          else smoothPitch += (e.beta-smoothPitch)*0.3;
+          state.pitch=smoothPitch; /* ~90 = celular em pé apontando ao horizonte */
+        }
         $("chipHead").innerHTML="Bússola <b>"+Math.round(state.heading)+"° "+cardinal(state.heading)+"</b>";
       }
 
@@ -1223,12 +1261,35 @@
         var heading = state.heading!=null ? state.heading : 0;
         drawCompass(heading, W);
 
+        /* AR 3D ativo: os aviões são os modelos 3D no canvas; as etiquetas planas somem.
+           Sem WebGL ou no modo "Etiquetas", as etiquetas voltam. */
+        var ar3dActive = state.arMode==="3d" && ar3dReady;
+        markersEl.style.display = ar3dActive ? "none" : "block";
+        var calib=$("arCalib");
+        if(state.view==="ar" && state.arMode==="3d" && !ar3dActive && !ar3dFailed){
+          calib.style.display="block";
+          calib.textContent="Carregando os aviões em 3D…";
+        } else if(state.view==="ar"){
+          var stale = state.perm.motion==="granted" && state.heading!=null && (Date.now()-state.orientLastAt>4000);
+          if(state.heading==null && state.perm.motion==="granted"){
+            calib.style.display="block";
+            calib.textContent="Bússola sem leitura — mova o celular em “8” no ar para calibrar, ou arraste para olhar ao redor.";
+          } else if(state.heading==null){
+            calib.style.display="block";
+            calib.textContent="Sem bússola — ative-a nas permissões para o AR acompanhar o celular, ou arraste para olhar ao redor.";
+          } else if(stale){
+            calib.style.display="block";
+            calib.textContent="Bússola parada — mova o celular em “8” no ar para recalibrar.";
+          } else calib.style.display="none";
+        } else calib.style.display="none";
+
         /* inclinação: beta 90 = horizonte centrado; desloca marcadores conforme inclina */
         var pitchOffset = state.camOn && state.pitch ? (state.pitch-90) : 0; /* graus acima do horizonte */
         var HFOV=68, VFOV=88;
         var seen={};
         var centerId=null, centerBest=1e9;
 
+        if(!ar3dActive){
         state.planes.forEach(function(p){
           if(p.bearing==null) return;
           var dAz=angDiff(p.bearing, heading);
@@ -1276,7 +1337,10 @@
             if(id!==centerId && markerPool[id].style.display!=="none") markerPool[id].classList.add("dim");
           });
         }
-        $("pitchLabel").textContent="elevação da mira ≈ "+fmt(state.planes.length&&centerId? (state.planes.filter(function(p){return p.id===centerId;})[0]||{}).elev : 0)+"°";
+        }
+        var aimEl = ar3dActive ? ((state.pitch||90)-90)
+          : (state.planes.length&&centerId ? (state.planes.filter(function(p){return p.id===centerId;})[0]||{}).elev : 0);
+        $("pitchLabel").textContent="elevação da mira ≈ "+fmt(aimEl)+"°";
       }
 
       /* ============================== radar ============================== */
@@ -1426,7 +1490,7 @@
         var p=currentSelected();
         if(p) renderSheet(p);
         if(open){ $("sheet").classList.add("open"); $("sheetBack").classList.add("open"); }
-        drawRadar(); renderAR(); update3D();
+        drawRadar(); renderAR(); update3D(); updateAR3D();
       }
       function closeSheet(){
         $("sheet").classList.remove("open"); $("sheetBack").classList.remove("open");
@@ -1512,6 +1576,13 @@
          reais em relação a você. Three.js r160 está em vendor/ (sem CDN). */
       var T3=null, renderer3d=null, scene3d=null, camera3d=null;
       var threeReady=false, threeFailed=false, threeLoading=false;
+      /* O módulo Three.js é carregado uma vez e compartilhado entre o modo 3D e o AR 3D. */
+      var threePromise=null;
+      function loadThree(){
+        if(threePromise) return threePromise;
+        threePromise=import("./vendor/three.module.js").then(function(THREE){ T3=THREE; return THREE; });
+        return threePromise;
+      }
       var planeMeshes={}, labelSprites={}, routeLine3d=null, routeEnds3d=[];
       var orbit={ yaw:0, pitch:0.42, dist:90 };
       var AIRLINE_COLORS={ AZU:0x0057b8, GLO:0xff6b00, TAM:0xe30613, LAN:0xe30613, LA:0xe30613, AAL:0x9e1b32, UAL:0x1a3a6b, DAL:0xc8102e, TAP:0x006b3f, BAW:0x1f2a5c, AFR:0x002157, KLM:0x00a1de, DLH:0x05164d, THY:0xe81932, QTR:0x5c0632, UAE:0xd71920 };
@@ -1520,13 +1591,22 @@
         var code=p.callsign.replace(/[^A-Z]/g,"").slice(0,3);
         return AIRLINE_COLORS[code]||0x0284c7;
       }
+      /* Materiais compartilhados entre todos os modelos (modo 3D e AR 3D):
+         um avião por vez na tela custava 3 materiais novos; com dezenas de
+         aviões e dois renderers isso pesa. O destaque do avião selecionado
+         é feito por escala (não por emissive), justamente porque o material
+         é compartilhado. */
+      var sharedMats=null;
+      function sharedBodyMat(){ if(!sharedMats) sharedMats={}; if(!sharedMats.body) sharedMats.body=new T3.MeshLambertMaterial({ color:0xe9eef3 }); return sharedMats.body; }
+      function sharedDarkMat(){ if(!sharedMats) sharedMats={}; if(!sharedMats.dark) sharedMats.dark=new T3.MeshLambertMaterial({ color:0x334155 }); return sharedMats.dark; }
+      function sharedAccentMat(color){ if(!sharedMats) sharedMats={}; if(!sharedMats.accents) sharedMats.accents={}; if(!sharedMats.accents[color]) sharedMats.accents[color]=new T3.MeshLambertMaterial({ color:color }); return sharedMats.accents[color]; }
       function buildPlaneMesh(p){
         var THREE=T3;
         var g=new THREE.Group();
         var color=airlineColor(p);
-        var body=new THREE.MeshLambertMaterial({ color:0xe9eef3 });
-        var accent=new THREE.MeshLambertMaterial({ color:color });
-        var dark=new THREE.MeshLambertMaterial({ color:0x334155 });
+        var body=sharedBodyMat();
+        var accent=sharedAccentMat(color);
+        var dark=sharedDarkMat();
         var fus=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,1.0,10), body);
         fus.rotation.x=Math.PI/2; g.add(fus);
         var nose=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.28,10), body);
@@ -1569,8 +1649,7 @@
       function init3D(){
         if(threeReady || threeLoading || threeFailed) return;
         threeLoading=true;
-        import("./vendor/three.module.js").then(function(THREE){
-          T3=THREE;
+        loadThree().then(function(THREE){
           var stage=$("stage3d");
           renderer3d=new THREE.WebGLRenderer({ antialias:true, alpha:false });
           renderer3d.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
@@ -1686,11 +1765,9 @@
           var y=Math.max((p.altM||0)/1000, 0.25);
           mesh.position.set(x,y,z);
           mesh.rotation.set(0, Math.PI-toRad(p.track||0), 0);
-          var s=Math.max(0.5, Math.min(3.2, p.distKm*0.09));
-          mesh.scale.setScalar(s);
           var sel=p.id===state.selectedId;
-          mesh.traverse(function(o){ if(o.isMesh) o.material.emissive = o.material.emissive || new T3.Color(0x000000); });
-          mesh.children.forEach(function(c){ if(c.material && c.material.emissive) c.material.emissive.setHex(sel? 0x664400 : 0x000000); });
+          var s=Math.max(0.5, Math.min(3.2, p.distKm*0.09))*(sel?1.3:1);
+          mesh.scale.setScalar(s);
           var sp=labelSprites[p.id];
           var label=p.callsign, sub=(p.distKm!=null? p.distKm.toFixed(1)+" km · ":"")+fmt(p.altFt)+" ft";
           if(!sp){
@@ -1747,6 +1824,210 @@
         renderer3d.render(scene3d, camera3d);
       }
 
+      /* ============================== AR em 3D (Three.js sobre a câmera) ============================== */
+      /* Mesmos modelos do modo 3D, desenhados num canvas WebGL transparente
+         sobre a imagem da câmera (ou sobre o céu simulado, sem câmera).
+         Posição = rumo + distância + altitude reais em relação a você
+         (1 unidade = 1 km; o tamanho é ampliado para dar para ver — um 737
+         real a 20 km teria ~0,1° no céu e seria invisível).
+         A câmera virtual aponta para onde o celular aponta: rumo da bússola
+         (heading) + elevação da mira (beta − 90°), com suavização extra para
+         não tremer. O campo de visão horizontal usado é ~66°, próximo ao da
+         câmera traseira de um celular — o alinhamento é aproximado e varia
+         por aparelho; o teste no celular é o que confirma. Sem bússola, o
+         AR 3D usa arrastar-para-olhar. No máx. 12 modelos 3D por vez (os
+         mais próximos); os demais continuam na lista e no radar. */
+      var rendererAR=null, sceneAR=null, cameraAR=null;
+      var ar3dReady=false, ar3dFailed=false;
+      var arMeshes={}, arLabels={}, arLabelKeys={};
+      var AR_MAX_MODELS=12, AR_HFOV_DEG=66;
+      var arCamSmooth={ yaw:null, pitch:null };
+      function initAR3D(){
+        if(ar3dReady || ar3dFailed) return;
+        loadThree().then(function(THREE){
+          var canvas=$("arCanvas");
+          try{
+            rendererAR=new THREE.WebGLRenderer({ canvas:canvas, antialias:true, alpha:true });
+          }catch(e){ ar3DFail(); return; }
+          rendererAR.setPixelRatio(Math.min(window.devicePixelRatio||1, 1.5));
+          rendererAR.setClearColor(0x000000, 0);
+          sceneAR=new THREE.Scene();
+          sceneAR.add(new THREE.HemisphereLight(0xffffff, 0x33507a, 1.0));
+          var sun=new THREE.DirectionalLight(0xffffff, 1.2);
+          sun.position.set(30,80,20); sceneAR.add(sun);
+          cameraAR=new THREE.PerspectiveCamera(60, 1, 0.1, 600);
+          cameraAR.rotation.order="YXZ";
+          ar3dReady=true;
+          layoutAR3D();
+          updateAR3D();
+        }).catch(function(){ ar3DFail(); });
+      }
+      function ar3DFail(){
+        ar3dFailed=true;
+        state.arMode="flat"; syncARModeButtons();
+        $("stageMsg").textContent="O 3D não carregou neste aparelho — mostrando as etiquetas planas no AR. Radar e lista funcionam normalmente.";
+      }
+      function layoutAR3D(){
+        if(!rendererAR || !cameraAR) return;
+        var stage=$("stage");
+        var w=stage.clientWidth, h=stage.clientHeight;
+        if(!w||!h) return;
+        rendererAR.setSize(w, h, false);
+        var aspect=w/h;
+        /* fov vertical derivado do horizontal (~66°) e do aspecto da tela */
+        var fovV=2*toDeg(Math.atan(Math.tan(toRad(AR_HFOV_DEG/2))/aspect));
+        cameraAR.fov=Math.max(35, Math.min(85, fovV));
+        cameraAR.aspect=aspect;
+        cameraAR.updateProjectionMatrix();
+      }
+      function updateAR3D(){
+        if(!ar3dReady) return;
+        var userAltKm=(state.gpsAlt||0)/1000;
+        var list=state.planes.filter(function(p){ return p.bearing!=null && p.distKm!=null; })
+          .sort(function(a,b){ return a.distKm-b.distKm; });
+        var shown=list.slice(0, AR_MAX_MODELS);
+        var seen={};
+        shown.forEach(function(p){
+          seen[p.id]=true;
+          var mesh=arMeshes[p.id];
+          if(!mesh){ mesh=buildPlaneMesh(p); arMeshes[p.id]=mesh; sceneAR.add(mesh); }
+          var a=toRad(p.bearing), d=p.distKm;
+          var x=Math.sin(a)*d, z=-Math.cos(a)*d;
+          var y=Math.max(((p.altM||0)/1000)-userAltKm, 0.15);
+          mesh.position.set(x,y,z);
+          mesh.rotation.set(0, Math.PI-toRad(p.track||0), 0);
+          var sel=p.id===state.selectedId;
+          var s=Math.max(0.3, Math.min(1.6, d*0.035))*(sel?1.3:1);
+          mesh.scale.setScalar(s);
+          var label=p.callsign, sub=(p.distKm!=null? p.distKm.toFixed(1)+" km · ":"")+fmt(p.altFt)+" ft";
+          var key=label+"|"+sub+"|"+(sel?"s":"");
+          var sp=arLabels[p.id];
+          if(!sp){
+            sp=makeLabelSprite(label, sub, sel); arLabels[p.id]=sp; arLabelKeys[p.id]=key; sceneAR.add(sp);
+          } else if(arLabelKeys[p.id]!==key){
+            sp.material.map.dispose();
+            sp.material.map=makeLabelSprite(label, sub, sel).material.map;
+            arLabelKeys[p.id]=key;
+          }
+          sp.position.set(x, y + s*1.0, z);
+          var ls=Math.max(1.0, d*0.10);
+          sp.scale.set(ls, ls*0.3125, 1);
+        });
+        Object.keys(arMeshes).forEach(function(id){
+          if(!seen[id]){
+            sceneAR.remove(arMeshes[id]); delete arMeshes[id];
+            if(arLabels[id]){ sceneAR.remove(arLabels[id]); delete arLabels[id]; delete arLabelKeys[id]; }
+          }
+        });
+        updateARHud();
+      }
+      var arHudText="";
+      function updateARHud(){
+        var hud=$("arHud");
+        if(!hud) return;
+        var txt="";
+        if(state.arMode==="3d" && ar3dReady){
+          var shown=Object.keys(arMeshes).length;
+          txt="3D · "+shown+" à vista"+(state.planes.length>shown?" de "+state.planes.length:"")+
+            " · "+(state.heading!=null? Math.round(state.heading)+"° "+cardinal(state.heading):"sem bússola")+
+            " · GPS "+(state.gpsAcc!=null?"±"+Math.round(state.gpsAcc)+" m":"—");
+        }
+        if(txt!==arHudText){ arHudText=txt; hud.textContent=txt; }
+      }
+      function renderAR3D(){
+        if(!ar3dReady || state.view!=="ar" || state.arMode!=="3d") return;
+        var targetYaw, targetPitch;
+        if(state.heading!=null){
+          targetYaw=-toRad(state.heading)+toRad(state.arYawOff);
+          targetPitch=toRad((state.pitch||90)-90)+toRad(state.arPitchOff);
+        } else {
+          targetYaw=toRad(state.arYawOff);
+          targetPitch=toRad(state.arPitchOff);
+        }
+        if(arCamSmooth.yaw==null){ arCamSmooth.yaw=targetYaw; arCamSmooth.pitch=targetPitch; }
+        else {
+          var dy=targetYaw-arCamSmooth.yaw;
+          while(dy>Math.PI) dy-=2*Math.PI;
+          while(dy<-Math.PI) dy+=2*Math.PI;
+          arCamSmooth.yaw+=dy*0.35;
+          arCamSmooth.pitch+=(targetPitch-arCamSmooth.pitch)*0.35;
+        }
+        cameraAR.rotation.set(arCamSmooth.pitch, arCamSmooth.yaw, 0);
+        rendererAR.render(sceneAR, cameraAR);
+        updateARHud();
+      }
+      function arScreenPos(id){
+        var mesh=arMeshes[id];
+        if(!mesh || !cameraAR) return null;
+        var v=mesh.position.clone().project(cameraAR);
+        if(v.z>1) return null;
+        var rect=rendererAR.domElement.getBoundingClientRect();
+        return { x:(v.x*0.5+0.5)*rect.width, y:(-v.y*0.5+0.5)*rect.height };
+      }
+      function syncARModeButtons(){
+        document.querySelectorAll("[data-armode]").forEach(function(b){
+          b.setAttribute("aria-pressed", String(b.getAttribute("data-armode")===state.arMode));
+        });
+      }
+      document.querySelectorAll("[data-armode]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var m=b.getAttribute("data-armode");
+          if(m==="3d"){
+            if(ar3dFailed){ state.arMode="flat"; }
+            else { state.arMode="3d"; initAR3D(); }
+          } else state.arMode="flat";
+          syncARModeButtons();
+          renderAR(); updateAR3D();
+        });
+      });
+      /* toque (seleciona o avião 3D) e arraste (olhar ao redor sem bússola) no palco AR */
+      (function bindARStage(){
+        var stage=$("stage"), drag=null;
+        stage.addEventListener("pointerdown", function(ev){
+          drag={ x:ev.clientX, y:ev.clientY, t:Date.now(), moved:false };
+        });
+        stage.addEventListener("pointermove", function(ev){
+          if(!drag) return;
+          var dx=ev.clientX-drag.x, dy=ev.clientY-drag.y;
+          if(Math.abs(dx)+Math.abs(dy)>6) drag.moved=true;
+          if(state.view==="ar" && state.arMode==="3d" && ar3dReady && state.heading==null){
+            state.arYawOff=norm360(state.arYawOff - dx*0.25);
+            state.arPitchOff=Math.max(-80, Math.min(80, state.arPitchOff + dy*0.2));
+            drag.x=ev.clientX; drag.y=ev.clientY;
+          }
+        });
+        function endDrag(ev){
+          if(!drag) return;
+          var wasTap=!drag.moved && (Date.now()-drag.t)<500;
+          drag=null;
+          if(!wasTap) return;
+          if(state.view!=="ar" || state.arMode!=="3d" || !ar3dReady) return;
+          var rect=rendererAR.domElement.getBoundingClientRect();
+          var px=ev.clientX-rect.left, py=ev.clientY-rect.top;
+          var mx=(px/rect.width)*2-1;
+          var my=-(py/rect.height)*2+1;
+          var ray=new T3.Raycaster();
+          ray.setFromCamera({ x:mx, y:my }, cameraAR);
+          var hits=ray.intersectObjects(Object.keys(arMeshes).map(function(k){ return arMeshes[k]; }), true);
+          if(hits.length){
+            var g=hits[0].object; while(g && !g.userData.planeId) g=g.parent;
+            if(g){ selectPlane(g.userData.planeId, true); return; }
+          }
+          /* um toque com o dedo raramente acerta um modelo de poucos pixels a dezenas de km:
+             aceita o avião projetado mais próximo do toque, até 28 px de distância (vale também para a etiqueta) */
+          var best=null, bestD=28;
+          Object.keys(arMeshes).forEach(function(id){
+            var sp=arScreenPos(id);
+            if(!sp) return;
+            var d=Math.hypot(sp.x-px, sp.y-py);
+            if(d<bestD){ bestD=d; best=id; }
+          });
+          if(best) selectPlane(best, true);
+        }
+        stage.addEventListener("pointerup", endDrag);
+        stage.addEventListener("pointercancel", function(){ drag=null; });
+      })();
+
       /* ============================== view tabs ============================== */
       document.querySelectorAll(".tabs button").forEach(function(btn){
         btn.addEventListener("click", function(){
@@ -1758,7 +2039,7 @@
           $("listView").classList.toggle("show", state.view==="list");
           $("view3d").classList.toggle("show", state.view==="3d");
           if(state.view==="radar") drawRadar();
-          if(state.view==="ar") renderAR();
+          if(state.view==="ar"){ initAR3D(); setTimeout(layoutAR3D, 50); renderAR(); }
           if(state.view==="3d"){ init3D(); setTimeout(layout3D, 50); update3D(); }
         });
       });
@@ -1794,10 +2075,69 @@
       $("btnDemo2").addEventListener("click", startDemo);
 
       /* ============================== loops ============================== */
-      function loop(){ renderAR(); render3D(); requestAnimationFrame(loop); }
+      function loop(){ renderAR(); render3D(); renderAR3D(); requestAnimationFrame(loop); }
       requestAnimationFrame(loop);
       setInterval(function(){ if(!state.demo) fetchPlanes(); }, 15000);
-      window.addEventListener("resize", function(){ drawRadar(); layout3D(); });
+      window.addEventListener("resize", function(){ drawRadar(); layout3D(); layoutAR3D(); });
+
+      /* AR é a aba padrão: carrega o 3D em segundo plano, sem travar a página */
+      initAR3D();
+
+      /* gancho de depuração (só leitura) para testes automatizados */
+      window.__aviar={
+        state:state,
+        ar:{
+          mode:function(){ return state.arMode; },
+          ready:function(){ return ar3dReady; },
+          failed:function(){ return ar3dFailed; },
+          meshes:function(){ return Object.keys(arMeshes).length; },
+          labels:function(){ return Object.keys(arLabels).length; },
+          screenPos:arScreenPos,
+          hitTest:function(x,y){
+            if(!ar3dReady) return null;
+            var rect=rendererAR.domElement.getBoundingClientRect();
+            var mx=(x/rect.width)*2-1, my=-(y/rect.height)*2+1;
+            var ray=new T3.Raycaster();
+            ray.setFromCamera({ x:mx, y:my }, cameraAR);
+            var hits=ray.intersectObjects(Object.keys(arMeshes).map(function(k){ return arMeshes[k]; }), true);
+            if(!hits.length) return null;
+            var g=hits[0].object; while(g && !g.userData.planeId) g=g.parent;
+            return g? g.userData.planeId : null;
+          },
+          debugRay:function(x,y){
+            if(!ar3dReady) return null;
+            var rect=rendererAR.domElement.getBoundingClientRect();
+            var mx=(x/rect.width)*2-1, my=-(y/rect.height)*2+1;
+            var ray=new T3.Raycaster();
+            ray.setFromCamera({ x:mx, y:my }, cameraAR);
+            var out={ndc:[+mx.toFixed(3),+my.toFixed(3)], rayO:ray.ray.origin.toArray().map(function(v){return +v.toFixed(3);}), rayD:ray.ray.direction.toArray().map(function(v){return +v.toFixed(3);}), meshes:{}};
+            Object.keys(arMeshes).forEach(function(id){
+              var g=arMeshes[id], mi={pos:g.position.toArray().map(function(v){return +v.toFixed(3);}), scale:+g.scale.x.toFixed(3), rotY:+g.rotation.y.toFixed(3), inScene:g.parent===sceneAR, visible:g.visible, hits:ray.intersectObjects([g],true).length, children:[]};
+              g.children.forEach(function(c,i){
+                var bs=c.geometry.boundingSphere;
+                mi.children.push({i:i,type:c.type,visible:c.visible,pos:c.position.toArray().map(function(v){return +v.toFixed(2);}),bs:bs?{c:bs.center.toArray().map(function(v){return +v.toFixed(2);}),r:+bs.radius.toFixed(3)}:null,mw0:+c.matrixWorld.elements[0].toFixed(3),mw12:+c.matrixWorld.elements[12].toFixed(3),mw13:+c.matrixWorld.elements[13].toFixed(3),mw14:+c.matrixWorld.elements[14].toFixed(3),childHits:ray.intersectObject(c,false).length});
+              });
+              out.meshes[id]=mi;
+            });
+            return out;
+          },
+          projCheck:function(id){
+            if(!ar3dReady || !arMeshes[id]) return null;
+            var m=arMeshes[id];
+            var viaProject=arScreenPos(id);
+            // cálculo manual com as matrizes atuais (mesma matemática do project())
+            var v=new T3.Vector3(m.position.x, m.position.y, m.position.z);
+            var v2=v.clone().applyMatrix4(cameraAR.matrixWorldInverse).applyMatrix4(cameraAR.projectionMatrix);
+            var rect=rendererAR.domElement.getBoundingClientRect();
+            var manual={ x:(v2.x+1)/2*rect.width, y:(1-v2.y)/2*rect.height };
+            return { viaProject:viaProject, manual:manual,
+              yaw:cameraAR.rotation.y, pitch:cameraAR.rotation.x,
+              mwi:cameraAR.matrixWorldInverse.elements.map(function(e){return +e.toFixed(6);}),
+              mw:cameraAR.matrixWorld.elements.map(function(e){return +e.toFixed(6);}) };
+          },
+          camera:function(){ return cameraAR? { yaw:cameraAR.rotation.y, pitch:cameraAR.rotation.x, fov:cameraAR.fov } : null; }
+        }
+      };
 
       /* primeira carga: tráfego real ao redor da referência, até o GPS chegar */
       fetchPlanes();
